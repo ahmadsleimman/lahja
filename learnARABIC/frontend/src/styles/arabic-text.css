@@ -1,0 +1,45 @@
+/* Arabic Text Component Styles */
+.arabic-heading {
+  font-family: 'Scheherazade New', 'Amiri', serif;
+  font-size: 2rem;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--primary-700);
+  margin: 1.5rem 0;
+}
+
+.arabic-text {
+  font-family: 'Scheherazade New', 'Amiri', serif;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  text-align: right;
+  direction: rtl;
+  color: var(--primary-600);
+}
+
+.arabic-text-lg {
+  font-family: 'Scheherazade New', 'Amiri', serif;
+  font-size: 1.5rem;
+  line-height: 1.5;
+  text-align: right;
+  direction: rtl;
+  color: var(--primary-600);
+}
+
+.arabic-text-sm {
+  font-family: 'Scheherazade New', 'Amiri', serif;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  text-align: right;
+  direction: rtl;
+  color: var(--primary-600);
+}
+
+/* Add smooth transitions for hover effects */
+.arabic-text-hover {
+  transition: color 0.2s ease;
+}
+
+.arabic-text-hover:hover {
+  color: var(--primary-700);
+}

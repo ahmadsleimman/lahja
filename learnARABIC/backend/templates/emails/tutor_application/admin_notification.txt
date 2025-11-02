@@ -1,0 +1,49 @@
+NEW TUTOR APPLICATION RECEIVED
+
+A new tutor application has been submitted and requires review.
+
+APPLICANT INFORMATION:
+- Name: {{ application.first_name }} {{ application.last_name }}
+- Email: {{ application.email }}
+- Phone: {{ application.phone_number }}
+- Nationality: {{ application.nationality }}
+- Experience: {{ application.get_experience_level_display }} ({{ application.experience_years }} years)
+- Rate: ${{ application.hourly_rate_min }} - ${{ application.hourly_rate_max }}/hour
+- Submitted: {{ application.created_at|date:"F d, Y at g:i A" }}
+
+{% if application.languages %}
+TEACHING LANGUAGES:
+{% for language in application.languages %}• {{ language }}
+{% endfor %}
+{% endif %}
+
+{% if application.specialties %}
+SPECIALTIES:
+{% for specialty in application.specialties %}• {{ specialty }}
+{% endfor %}
+{% endif %}
+
+{% if application.bio %}
+BIO/INTRODUCTION:
+{{ application.bio }}
+{% endif %}
+
+SUBMITTED DOCUMENTS:
+{% if documents %}
+{% for doc in documents %}• {{ doc.get_document_type_display }} - {{ doc.file.name }}
+{% endfor %}
+{% else %}No documents submitted.
+{% endif %}
+
+ADMIN ACTIONS:
+- Review Application: {{ admin_url }}
+- Contact Applicant: {{ application.email }}
+
+NEXT STEPS:
+1. Review the application and documents
+2. Verify qualifications and experience  
+3. Schedule initial screening if approved
+4. Update application status in admin panel
+
+---
+This is an automated notification from the LearnArabic tutor application system.

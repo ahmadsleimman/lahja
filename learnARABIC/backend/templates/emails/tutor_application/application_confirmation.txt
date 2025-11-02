@@ -1,0 +1,49 @@
+Dear {{ application.first_name }},
+
+Thank you for your interest in becoming a tutor with LearnArabic!
+
+We have successfully received your application and are excited to learn more about your teaching experience and passion for Arabic language education.
+
+APPLICATION DETAILS:
+- Application ID: {{ application.id }}
+- Submitted: {{ application.created_at|date:"F d, Y at g:i A" }}
+- Status: Under Review
+
+WHAT HAPPENS NEXT:
+
+1. Application Review (1-2 business days)
+   Our team will carefully review your application, qualifications, and submitted documents.
+
+2. Initial Screening
+   If your application meets our requirements, we'll reach out to schedule a brief phone or video screening.
+
+3. Interview Process
+   A comprehensive interview to discuss your teaching methodology, experience, and demo lesson.
+
+4. Final Decision
+   We'll notify you of our decision and, if approved, help you get started on our platform.
+
+INTERVIEW PREPARATION TIPS:
+While you wait, here are some things you can prepare:
+
+- Teaching Philosophy: Be ready to discuss your approach to teaching Arabic
+- Sample Lesson: Prepare a 10-15 minute demo lesson for beginners  
+- Student Scenarios: Think about how you'd handle different learning styles and challenges
+- Technology Comfort: Familiarize yourself with online teaching tools and platforms
+- Questions: Prepare questions about our platform, student base, and expectations
+
+CONTACT INFORMATION:
+If you have any questions about your application or the process, please reach out:
+
+Email: tutors@learnarabic.com
+Phone: (555) 123-4567
+Office Hours: Monday-Friday, 9:00 AM - 6:00 PM EST
+
+We appreciate your interest in joining our team of dedicated Arabic language educators. We'll be in touch soon!
+
+Best regards,
+The LearnArabic Team
+
+---
+© 2024 LearnArabic. All rights reserved.
+This email was sent regarding your tutor application.

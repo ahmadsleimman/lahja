@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>New Tutor Application - Admin Notification</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f8fafc;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 500;
+        }
+        .content {
+            padding: 30px;
+        }
+        .applicant-info {
+            background-color: #f8fafc;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .info-row:last-child {
+            border-bottom: none;
+        }
+        .label {
+            font-weight: 600;
+            color: #374151;
+        }
+        .value {
+            color: #6b7280;
+        }
+        .documents-section {
+            background-color: #fef9e7;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .button {
+            display: inline-block;
+            background-color: #3b82f6;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 500;
+            margin: 10px 5px;
+        }
+        .button.secondary {
+            background-color: #6b7280;
+        }
+        .languages, .specialties {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .tag {
+            background-color: #3b82f6;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        .bio {
+            background-color: #f0f9ff;
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 0 8px 8px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 New Tutor Application Received</h1>
+        </div>
+        
+        <div class="content">
+            <p>A new tutor application has been submitted and requires review.</p>
+            
+            <div class="applicant-info">
+                <h3>👤 Applicant Information</h3>
+                
+                <div class="info-row">
+                    <span class="label">Name:</span>
+                    <span class="value">{{ application.first_name }} {{ application.last_name }}</span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="label">Email:</span>
+                    <span class="value">{{ application.email }}</span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="label">Phone:</span>
+                    <span class="value">{{ application.phone_number }}</span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="label">Nationality:</span>
+                    <span class="value">{{ application.nationality }}</span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="label">Experience Level:</span>
+                    <span class="value">{{ application.get_experience_level_display }} ({{ application.experience_years }} years)</span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="label">Hourly Rate:</span>
+                    <span class="value">${{ application.hourly_rate_min }} - ${{ application.hourly_rate_max }}</span>
+                </div>
+                
+                <div class="info-row">
+                    <span class="label">Submitted:</span>
+                    <span class="value">{{ application.created_at|date:"F d, Y at g:i A" }}</span>
+                </div>
+            </div>
+            
+            {% if application.languages %}
+            <div>
+                <h4>🗣️ Teaching Languages</h4>
+                <div class="languages">
+                    {% for language in application.languages %}
+                        <span class="tag">{{ language }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if application.specialties %}
+            <div>
+                <h4>🎯 Specialties</h4>
+                <div class="specialties">
+                    {% for specialty in application.specialties %}
+                        <span class="tag">{{ specialty }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+            
+            {% if application.bio %}
+            <div>
+                <h4>📝 Bio/Introduction</h4>
+                <div class="bio">
+                    {{ application.bio|linebreaks }}
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="documents-section">
+                <h4>📎 Submitted Documents</h4>
+                {% if documents %}
+                    <ul>
+                        {% for doc in documents %}
+                            <li>{{ doc.get_document_type_display }} - {{ doc.file.name }}</li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>No documents submitted.</p>
+                {% endif %}
+            </div>
+            
+            <div style="text-align: center; margin-top: 30px;">
+                <a href="{{ admin_url }}" class="button">Review in Admin Panel</a>
+                <a href="mailto:{{ application.email }}" class="button secondary">Contact Applicant</a>
+            </div>
+            
+            <hr style="margin: 30px 0; border: 1px solid #e2e8f0;">
+            
+            <p><strong>Next Steps:</strong></p>
+            <ol>
+                <li>Review the application and documents</li>
+                <li>Verify qualifications and experience</li>
+                <li>Schedule initial screening if approved</li>
+                <li>Update application status in admin panel</li>
+            </ol>
+        </div>
+    </div>
+</body>
+</html>

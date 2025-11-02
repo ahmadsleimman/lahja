@@ -1,0 +1,37 @@
+/* Marketing Pages Styles (Home & Courses) */
+
+/* Page-specific font styles */
+.marketing-page {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+.marketing-page h1,
+.marketing-page h2,
+.marketing-page h3 {
+  font-family: 'Playfair Display', serif;
+}
+
+/* Arabic text styles for marketing pages */
+.marketing-page .arabic-heading {
+  font-family: 'Scheherazade New', 'Amiri', serif;
+  font-size: 2rem;
+  line-height: 1.4;
+  text-align: center;
+  color: var(--primary-700);
+  margin: 1.5rem 0;
+}
+
+.marketing-page .arabic-text {
+  font-family: 'Scheherazade New', 'Amiri', serif;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  text-align: right;
+  direction: rtl;
+  color: var(--primary-600);
+}
+
+/* Logo font in navigation for marketing pages */
+.marketing-page .logo-text {
+  font-family: 'Playfair Display', serif;
+  font-weight: 700;
+}

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tutor Application Confirmation</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            background-color: #f8fafc;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 28px;
+            font-weight: 300;
+        }
+        .content {
+            padding: 40px 30px;
+        }
+        .content h2 {
+            color: #2d3748;
+            font-size: 24px;
+            margin-bottom: 20px;
+        }
+        .content p {
+            color: #4a5568;
+            margin-bottom: 16px;
+        }
+        .highlight-box {
+            background-color: #f0f9ff;
+            border-left: 4px solid #3b82f6;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .next-steps {
+            background-color: #f7fafc;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        .next-steps h3 {
+            color: #2d3748;
+            margin-top: 0;
+        }
+        .step {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        .step-number {
+            background-color: #3b82f6;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+        .button {
+            display: inline-block;
+            background-color: #3b82f6;
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 6px;
+            font-weight: 500;
+            margin: 20px 0;
+        }
+        .footer {
+            background-color: #f7fafc;
+            padding: 20px 30px;
+            text-align: center;
+            color: #718096;
+            font-size: 14px;
+        }
+        .contact-info {
+            background-color: #fef5e7;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎉 Application Received!</h1>
+        </div>
+        
+        <div class="content">
+            <h2>Dear {{ application.first_name }},</h2>
+            
+            <p>Thank you for your interest in becoming a tutor with LearnArabic! We have successfully received your application and are excited to learn more about your teaching experience and passion for Arabic language education.</p>
+            
+            <div class="highlight-box">
+                <strong>Application ID:</strong> {{ application.id }}<br>
+                <strong>Submitted:</strong> {{ application.created_at|date:"F d, Y at g:i A" }}<br>
+                <strong>Status:</strong> Under Review
+            </div>
+            
+            <div class="next-steps">
+                <h3>📋 What happens next?</h3>
+                
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div>
+                        <strong>Application Review (1-2 business days)</strong><br>
+                        Our team will carefully review your application, qualifications, and submitted documents.
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div>
+                        <strong>Initial Screening</strong><br>
+                        If your application meets our requirements, we'll reach out to schedule a brief phone or video screening.
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div>
+                        <strong>Interview Process</strong><br>
+                        A comprehensive interview to discuss your teaching methodology, experience, and demo lesson.
+                    </div>
+                </div>
+                
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div>
+                        <strong>Final Decision</strong><br>
+                        We'll notify you of our decision and, if approved, help you get started on our platform.
+                    </div>
+                </div>
+            </div>
+            
+            <h3>📚 Interview Preparation Tips</h3>
+            <p>While you wait, here are some things you can prepare:</p>
+            <ul>
+                <li><strong>Teaching Philosophy:</strong> Be ready to discuss your approach to teaching Arabic</li>
+                <li><strong>Sample Lesson:</strong> Prepare a 10-15 minute demo lesson for beginners</li>
+                <li><strong>Student Scenarios:</strong> Think about how you'd handle different learning styles and challenges</li>
+                <li><strong>Technology Comfort:</strong> Familiarize yourself with online teaching tools and platforms</li>
+                <li><strong>Questions:</strong> Prepare questions about our platform, student base, and expectations</li>
+            </ul>
+            
+            <div class="contact-info">
+                <h3>📞 Questions or Concerns?</h3>
+                <p>If you have any questions about your application or the process, please don't hesitate to reach out:</p>
+                <p>
+                    <strong>Email:</strong> tutors@learnarabic.com<br>
+                    <strong>Phone:</strong> (555) 123-4567<br>
+                    <strong>Office Hours:</strong> Monday-Friday, 9:00 AM - 6:00 PM EST
+                </p>
+            </div>
+            
+            <p>We appreciate your interest in joining our team of dedicated Arabic language educators. We'll be in touch soon!</p>
+            
+            <p>Best regards,<br>
+            <strong>The LearnArabic Team</strong></p>
+        </div>
+        
+        <div class="footer">
+            <p>© 2024 LearnArabic. All rights reserved.</p>
+            <p>This email was sent regarding your tutor application. Please do not reply to this email.</p>
+        </div>
+    </div>
+</body>
+</html>

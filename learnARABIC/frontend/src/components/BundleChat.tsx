@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { chatService, ChatRoom, ChatMessage, ChatParticipant, ChatMessageCreate } from '../services/chatService';
+import React, { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
+import { ChatMessage, ChatMessageCreate, ChatParticipant, ChatRoom, chatService } from '../services/chatService';
 import Avatar from './Avatar';
 
 interface BundleChatProps {
@@ -82,7 +82,7 @@ const BundleChat: React.FC<BundleChatProps> = ({ className = '' }) => {
 
       // Get ALL messages from the server
       const messagesResponse = await chatService.getChatMessages(chatRoom.id, 1);
-      
+
       console.log('📡 Refresh response:', {
         count: messagesResponse.count,
         resultsLength: messagesResponse.results.length
@@ -90,7 +90,7 @@ const BundleChat: React.FC<BundleChatProps> = ({ className = '' }) => {
 
       // Simply replace ALL messages with server data
       const allMessages = messagesResponse.results.reverse(); // Chronological order
-      
+
       console.log('� Replacing messages:', {
         oldCount: messages.length,
         newCount: allMessages.length,
@@ -123,7 +123,7 @@ const BundleChat: React.FC<BundleChatProps> = ({ className = '' }) => {
   const startPolling = () => {
     // Stop any existing polling
     stopPolling();
-    
+
     // Start refreshing every 3 seconds for updates
     pollingIntervalRef.current = setInterval(refreshAllMessages, 3000);
     console.log('📡 Started auto-refresh every 3 seconds');
@@ -143,12 +143,12 @@ const BundleChat: React.FC<BundleChatProps> = ({ className = '' }) => {
 
   const isUserAtBottom = () => {
     if (!messagesContainerRef.current) return true;
-    
+
     const container = messagesContainerRef.current;
     const threshold = 50; // Consider "at bottom" if within 50px of bottom
-    
+
     return (
-      container.scrollTop + container.clientHeight >= 
+      container.scrollTop + container.clientHeight >=
       container.scrollHeight - threshold
     );
   };
@@ -157,7 +157,7 @@ const BundleChat: React.FC<BundleChatProps> = ({ className = '' }) => {
     // Check if user scrolled up manually
     const atBottom = isUserAtBottom();
     setShouldAutoScroll(atBottom);
-    
+
     // Optional: Log for debugging
     if (!atBottom) {
       console.log('👆 User scrolled up - disabling auto-scroll');
@@ -168,7 +168,7 @@ const BundleChat: React.FC<BundleChatProps> = ({ className = '' }) => {
   useEffect(() => {
     console.log('📝 Messages updated:', messages.length, 'messages');
     console.log('Last 3 messages:', messages.slice(-3).map(m => ({ id: m.id, content: m.content.substring(0, 30) })));
-    
+
     // Always scroll to bottom when messages change
     setTimeout(() => scrollToBottom(), 100);
   }, [messages]);
@@ -197,7 +197,7 @@ const BundleChat: React.FC<BundleChatProps> = ({ className = '' }) => {
     };
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
-    
+
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
@@ -230,21 +230,21 @@ const BundleChat: React.FC<BundleChatProps> = ({ className = '' }) => {
 
     // Add optimistic message immediately
     setMessages(prev => [...prev, optimisticMessage]);
-    
+
     // Scroll to bottom immediately when sending message
     setTimeout(() => scrollToBottom(), 50);
 
     try {
       console.log('🚀 Sending message...', { roomId: chatRoom.id, messageData });
-      
+
       // Send message to server
       const sentMessage = await chatService.sendMessage(chatRoom.id, messageData);
-      
+
       console.log('✅ Message sent successfully:', sentMessage);
-      
+
       // Replace optimistic message with real message
-      setMessages(prev => 
-        prev.map(msg => 
+      setMessages(prev =>
+        prev.map(msg =>
           msg.id === optimisticMessage.id ? sentMessage : msg
         )
       );
@@ -262,18 +262,18 @@ const BundleChat: React.FC<BundleChatProps> = ({ className = '' }) => {
         status: err.response?.status,
         message: err.message
       });
-      
+
       // Remove optimistic message on failure
       setMessages(prev => prev.filter(msg => msg.id !== optimisticMessage.id));
-      
+
       // Restore message content to input
       setNewMessage(messageContent);
-      
+
       // Show error with more details
       const errorMessage = err.response?.data?.error || err.message || 'Failed to send message';
       const statusCode = err.response?.status || 'Unknown';
       setError(`Failed to send message (${statusCode}): ${errorMessage}`);
-      
+
       // Clear error after 5 seconds
       setTimeout(() => setError(null), 5000);
     } finally {
@@ -310,10 +310,10 @@ const BundleChat: React.FC<BundleChatProps> = ({ className = '' }) => {
 
   const shouldShowDateSeparator = (currentMessage: ChatMessage, previousMessage: ChatMessage | null) => {
     if (!previousMessage) return true;
-    
+
     const currentDate = new Date(currentMessage.created_at).toDateString();
     const previousDate = new Date(previousMessage.created_at).toDateString();
-    
+
     return currentDate !== previousDate;
   };
 
@@ -354,254 +354,250 @@ const BundleChat: React.FC<BundleChatProps> = ({ className = '' }) => {
     <div className="h-full overflow-hidden bg-gray-50 flex items-center justify-center p-4">
       <div className={`bg-white rounded-xl shadow-lg border-2 border-gray-300 flex h-[90%] w-full max-w-6xl ${className}`}>
         {/* Left Side - Chat Area */}
-        <div className="flex-1 flex flex-col">
-        {/* Chat Header */}
-        <div className="p-4 border-b border-gray-200 bg-gradient-to-r from-teal-50 to-blue-50">
-          <div className="flex items-center justify-between">
-            <div>
-              <div className="flex items-center space-x-2">
-                <h3 className="text-lg font-semibold text-gray-900">{chatRoom?.name}</h3>
-                {hasNewMessages && (
-                  <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 animate-pulse">
-                    📥 New messages
-                  </span>
-                )}
-              </div>
-              <p className="text-sm text-gray-600">
-                {participants.length} participants • {chatRoom?.plan_name}
-              </p>
-            </div>
-            
-            {/* Manual refresh button */}
-            <button
-              onClick={refreshAllMessages}
-              className="p-1 text-gray-500 hover:text-teal-600 transition-colors"
-              title="Refresh messages"
-            >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        {/* Error Notification */}
-        {error && chatRoom && (
-          <div className="px-4 py-2 bg-red-50 border-b border-red-200 text-red-700 text-sm flex items-center justify-between">
-            <span>{error}</span>
-            <button 
-              onClick={() => setError(null)}
-              className="text-red-500 hover:text-red-700 font-medium"
-            >
-              ✕
-            </button>
-          </div>
-        )}
-
-        {/* Messages Container */}
-        <div
-          ref={messagesContainerRef}
-          className="flex-1 overflow-y-auto p-4 space-y-4"
-        >
-        {messages.map((message, index) => {
-          const previousMessage = index > 0 ? messages[index - 1] : null;
-          const isOwn = message.sender === user?.id;
-          const showDate = shouldShowDateSeparator(message, previousMessage);
-
-          return (
-            <div key={message.id}>
-              {/* Date Separator */}
-              {showDate && (
-                <div className="flex items-center justify-center my-4">
-                  <div className="bg-gray-100 text-gray-600 text-xs px-3 py-1 rounded-full">
-                    {formatDate(message.created_at)}
-                  </div>
+        <div className="flex-1 flex flex-col overflow-hidden min-h-0">
+          {/* Chat Header */}
+          <div className="p-4 border-b border-gray-200 bg-gradient-to-r from-teal-50 to-blue-50">
+            <div className="flex items-center justify-between">
+              <div>
+                <div className="flex items-center space-x-2">
+                  <h3 className="text-lg font-semibold text-gray-900">{chatRoom?.name}</h3>
+                  {hasNewMessages && (
+                    <span className="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 animate-pulse">
+                      📥 New messages
+                    </span>
+                  )}
                 </div>
-              )}
+                <p className="text-sm text-gray-600">
+                  {participants.length} participants • {chatRoom?.plan_name}
+                </p>
+              </div>
 
-              {/* Message */}
-              <div className={`flex ${isOwn ? 'justify-end' : 'justify-start'} items-end space-x-2`}>
-                {/* Avatar for other users (left side) */}
-                {!isOwn && (
-                  <div className="flex-shrink-0">
-                    {message.sender_avatar ? (
-                      <img
-                        src={message.sender_avatar}
-                        alt={message.sender_name}
-                        className="w-8 h-8 rounded-full object-cover border-2 border-gray-200"
-                        onError={(e) => {
-                          // Fallback to initials if image fails to load
-                          const target = e.target as HTMLImageElement;
-                          target.style.display = 'none';
-                          target.nextElementSibling?.classList.remove('hidden');
-                        }}
+              {/* Manual refresh button */}
+              <button
+                onClick={refreshAllMessages}
+                className="p-1 text-gray-500 hover:text-teal-600 transition-colors"
+                title="Refresh messages"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          {/* Error Notification */}
+          {error && chatRoom && (
+            <div className="px-4 py-2 bg-red-50 border-b border-red-200 text-red-700 text-sm flex items-center justify-between">
+              <span>{error}</span>
+              <button
+                onClick={() => setError(null)}
+                className="text-red-500 hover:text-red-700 font-medium"
+              >
+                ✕
+              </button>
+            </div>
+          )}
+
+          {/* Messages Container */}
+          <div
+            ref={messagesContainerRef}
+            className="flex-1 overflow-y-auto p-4 space-y-4"
+          >
+            {messages.map((message, index) => {
+              const previousMessage = index > 0 ? messages[index - 1] : null;
+              const isOwn = message.sender === user?.id;
+              const showDate = shouldShowDateSeparator(message, previousMessage);
+
+              return (
+                <div key={message.id}>
+                  {/* Date Separator */}
+                  {showDate && (
+                    <div className="flex items-center justify-center my-4">
+                      <div className="bg-gray-100 text-gray-600 text-xs px-3 py-1 rounded-full">
+                        {formatDate(message.created_at)}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Message */}
+                  <div className={`flex ${isOwn ? 'justify-end' : 'justify-start'} items-end space-x-2`}>
+                    {/* Avatar for other users (left side) */}
+                    {!isOwn && (
+                      <div className="flex-shrink-0">
+                        {message.sender_avatar ? (
+                          <img
+                            src={message.sender_avatar}
+                            alt={message.sender_name}
+                            className="w-8 h-8 rounded-full object-cover border-2 border-gray-200"
+                            onError={(e) => {
+                              // Fallback to initials if image fails to load
+                              const target = e.target as HTMLImageElement;
+                              target.style.display = 'none';
+                              target.nextElementSibling?.classList.remove('hidden');
+                            }}
+                          />
+                        ) : null}
+                        <div className={`w-8 h-8 rounded-full bg-gradient-to-br from-teal-400 to-blue-500 flex items-center justify-center text-white text-sm font-medium border-2 border-gray-200 ${message.sender_avatar ? 'hidden' : ''
+                          }`}>
+                          {message.sender_name?.charAt(0)?.toUpperCase() || 'U'}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className={`max-w-xs lg:max-w-md px-3 py-2 rounded-lg ${isOwn
+                      ? 'bg-gradient-to-r from-teal-500 to-blue-500 text-white'
+                      : 'bg-gray-100 text-gray-900'
+                      }`}>
+                      {!isOwn && (
+                        <p className="text-xs font-medium mb-1 text-gray-600">
+                          {message.sender_name}
+                        </p>
+                      )}
+
+                      {message.reply_to_message && (
+                        <div className={`text-xs p-2 rounded mb-2 ${isOwn ? 'bg-white bg-opacity-20' : 'bg-gray-200'
+                          }`}>
+                          <p className="font-medium">{message.reply_to_message.sender_name}</p>
+                          <p className="truncate">{message.reply_to_message.content}</p>
+                        </div>
+                      )}
+
+                      <p className="text-sm">{message.content}</p>
+
+                      <div className={`flex items-center justify-between mt-1 text-xs ${isOwn ? 'text-white text-opacity-80' : 'text-gray-500'
+                        }`}>
+                        <span>{formatTime(message.created_at)}</span>
+                        {message.is_edited && (
+                          <span className="ml-2 italic">edited</span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Avatar for own messages (right side) */}
+                    {isOwn && (
+                      <Avatar
+                        user={user}
+                        size="sm"
+                        border="thin"
+                        className="border-teal-200"
                       />
-                    ) : null}
-                    <div className={`w-8 h-8 rounded-full bg-gradient-to-br from-teal-400 to-blue-500 flex items-center justify-center text-white text-sm font-medium border-2 border-gray-200 ${
-                      message.sender_avatar ? 'hidden' : ''
-                    }`}>
-                      {message.sender_name?.charAt(0)?.toUpperCase() || 'U'}
-                    </div>
-                  </div>
-                )}
-
-                <div className={`max-w-xs lg:max-w-md px-3 py-2 rounded-lg ${
-                  isOwn 
-                    ? 'bg-gradient-to-r from-teal-500 to-blue-500 text-white' 
-                    : 'bg-gray-100 text-gray-900'
-                }`}>
-                  {!isOwn && (
-                    <p className="text-xs font-medium mb-1 text-gray-600">
-                      {message.sender_name}
-                    </p>
-                  )}
-                  
-                  {message.reply_to_message && (
-                    <div className={`text-xs p-2 rounded mb-2 ${
-                      isOwn ? 'bg-white bg-opacity-20' : 'bg-gray-200'
-                    }`}>
-                      <p className="font-medium">{message.reply_to_message.sender_name}</p>
-                      <p className="truncate">{message.reply_to_message.content}</p>
-                    </div>
-                  )}
-
-                  <p className="text-sm">{message.content}</p>
-                  
-                  <div className={`flex items-center justify-between mt-1 text-xs ${
-                    isOwn ? 'text-white text-opacity-80' : 'text-gray-500'
-                  }`}>
-                    <span>{formatTime(message.created_at)}</span>
-                    {message.is_edited && (
-                      <span className="ml-2 italic">edited</span>
                     )}
                   </div>
                 </div>
+              );
+            })}
+            <div ref={messagesEndRef} />
+          </div>
 
-                {/* Avatar for own messages (right side) */}
-                {isOwn && (
-                  <Avatar
-                    user={user}
-                    size="sm"
-                    border="thin"
-                    className="border-teal-200"
-                  />
+          {/* Message Input */}
+          <div className="p-4 border-t border-gray-200 bg-gray-50">
+            {error && (
+              <div className="mb-2 p-2 bg-red-100 border border-red-300 text-red-700 rounded text-sm">
+                {error}
+              </div>
+            )}
+
+            <div className="flex space-x-2">
+              <input
+                type="text"
+                value={newMessage}
+                onChange={(e) => setNewMessage(e.target.value)}
+                onKeyPress={handleKeyPress}
+                placeholder="Type your message..."
+                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                disabled={!chatRoom}
+              />
+              <button
+                onClick={handleSendMessage}
+                disabled={!newMessage.trim() || isSending}
+                className="px-4 py-2 bg-gradient-to-r from-teal-500 to-blue-500 text-white rounded-lg hover:from-teal-600 hover:to-blue-600 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isSending ? (
+                  <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
+                ) : (
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+                  </svg>
                 )}
-              </div>
+              </button>
             </div>
-          );
-        })}
-          <div ref={messagesEndRef} />
-        </div>
 
-        {/* Message Input */}
-        <div className="p-4 border-t border-gray-200 bg-gray-50">
-          {error && (
-            <div className="mb-2 p-2 bg-red-100 border border-red-300 text-red-700 rounded text-sm">
-              {error}
-            </div>
-          )}
-          
-          <div className="flex space-x-2">
-            <input
-              type="text"
-              value={newMessage}
-              onChange={(e) => setNewMessage(e.target.value)}
-              onKeyPress={handleKeyPress}
-              placeholder="Type your message..."
-              className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-teal-500 focus:border-transparent"
-              disabled={!chatRoom?.allow_voice_messages}
-            />
-            <button
-              onClick={handleSendMessage}
-              disabled={!newMessage.trim() || isSending}
-              className="px-4 py-2 bg-gradient-to-r from-teal-500 to-blue-500 text-white rounded-lg hover:from-teal-600 hover:to-blue-600 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isSending ? (
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white"></div>
-              ) : (
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-                </svg>
-              )}
-            </button>
-          </div>
-          
-          <p className="text-xs text-gray-500 mt-2">
-            Connect with other {chatRoom?.plan_name} subscribers
-          </p>
-        </div>
-      </div>
-
-      {/* Right Side - Chat Info & Participants */}
-      <div className="w-80 border-l border-gray-200 bg-gray-50 flex flex-col overflow-hidden">
-        {/* Participants Section */}
-        <div className="p-4 border-b border-gray-200">
-          <h4 className="text-sm font-semibold text-gray-900 mb-3">
-            Participants ({participants.length})
-          </h4>
-          <div className="space-y-2 max-h-40 overflow-y-auto">
-            {participants.map((participant) => (
-              <div key={participant.id} className="flex items-center space-x-3">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-teal-400 to-blue-500 flex items-center justify-center text-white text-sm font-medium">
-                  {participant.user_name.charAt(0).toUpperCase()}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm font-medium text-gray-900 truncate">
-                    {participant.user_name}
-                  </p>
-                  <p className="text-xs text-gray-500">
-                    {participant.id === user?.id ? 'You' : 'Member'}
-                  </p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Chat Info Section */}
-        <div className="p-4 border-b border-gray-200">
-          <h4 className="text-sm font-semibold text-gray-900 mb-3">Chat Info</h4>
-          <div className="space-y-2">
-            <div className="flex justify-between text-sm">
-              <span className="text-gray-600">Plan:</span>
-              <span className="font-medium text-gray-900">{chatRoom?.plan_name}</span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-gray-600">Messages:</span>
-              <span className="font-medium text-gray-900">{messages.length}</span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-gray-600">Voice Messages:</span>
-              <span className="font-medium text-gray-900">
-                {chatRoom?.allow_voice_messages ? 'Enabled' : 'Disabled'}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Chat Guidelines */}
-        <div className="p-4 flex-1">
-          <h4 className="text-sm font-semibold text-gray-900 mb-3">Chat Guidelines</h4>
-          <div className="space-y-2 text-xs text-gray-600">
-            <p>• Be respectful to all members</p>
-            <p>• Keep conversations relevant to Arabic learning</p>
-            <p>• No spam or promotional content</p>
-            <p>• Ask questions and help each other</p>
-            <p>• Practice Arabic with fellow learners</p>
-          </div>
-          
-          <div className="mt-6 p-3 bg-teal-50 rounded-lg">
-            <div className="flex items-center space-x-2 mb-2">
-              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-              <span className="text-xs font-medium text-teal-700">Auto-refresh: Active</span>
-            </div>
-            <p className="text-xs text-teal-600">
-              Messages update automatically every 3 seconds
+            <p className="text-xs text-gray-500 mt-2">
+              Connect with other {chatRoom?.plan_name} subscribers
             </p>
           </div>
         </div>
+
+        {/* Right Side - Chat Info & Participants */}
+        <div className="w-80 border-l border-gray-200 bg-gray-50 flex flex-col overflow-hidden">
+          {/* Participants Section */}
+          <div className="p-4 border-b border-gray-200">
+            <h4 className="text-sm font-semibold text-gray-900 mb-3">
+              Participants ({participants.length})
+            </h4>
+            <div className="space-y-2 max-h-40 overflow-y-auto">
+              {participants.map((participant) => (
+                <div key={participant.id} className="flex items-center space-x-3">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-teal-400 to-blue-500 flex items-center justify-center text-white text-sm font-medium">
+                    {participant.user_name.charAt(0).toUpperCase()}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-gray-900 truncate">
+                      {participant.user_name}
+                    </p>
+                    <p className="text-xs text-gray-500">
+                      {participant.id === user?.id ? 'You' : 'Member'}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Chat Info Section */}
+          <div className="p-4 border-b border-gray-200">
+            <h4 className="text-sm font-semibold text-gray-900 mb-3">Chat Info</h4>
+            <div className="space-y-2">
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600">Plan:</span>
+                <span className="font-medium text-gray-900">{chatRoom?.plan_name}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600">Messages:</span>
+                <span className="font-medium text-gray-900">{messages.length}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-gray-600">Voice Messages:</span>
+                <span className="font-medium text-gray-900">
+                  {chatRoom?.allow_voice_messages ? 'Enabled' : 'Disabled'}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Chat Guidelines */}
+          <div className="p-4 flex-1">
+            <h4 className="text-sm font-semibold text-gray-900 mb-3">Chat Guidelines</h4>
+            <div className="space-y-2 text-xs text-gray-600">
+              <p>• Be respectful to all members</p>
+              <p>• Keep conversations relevant to Arabic learning</p>
+              <p>• No spam or promotional content</p>
+              <p>• Ask questions and help each other</p>
+              <p>• Practice Arabic with fellow learners</p>
+            </div>
+
+            <div className="mt-6 p-3 bg-teal-50 rounded-lg">
+              <div className="flex items-center space-x-2 mb-2">
+                <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                <span className="text-xs font-medium text-teal-700">Auto-refresh: Active</span>
+              </div>
+              <p className="text-xs text-teal-600">
+                Messages update automatically every 3 seconds
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
     </div>
   );
 };

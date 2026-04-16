@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { useAuth } from '../contexts/AuthContext';
 import AvailabilityModal from '../components/booking/AvailabilityModal';
-import { 
+import { useAuth } from '../contexts/AuthContext';
+import {
   useGetSessionsQuery,
-  useUpdateSessionStatusMutation,
-  Session
+  useUpdateSessionStatusMutation
 } from '../services/bookingApi';
 
 interface User {
@@ -85,7 +84,7 @@ const LanguagePartnerDashboard: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen" style={{ backgroundColor: '#F8F5F0' }}>
       {/* Header */}
       <header className="bg-white shadow">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -96,9 +95,9 @@ const LanguagePartnerDashboard: React.FC = () => {
                 Welcome back, {user?.full_name}
               </p>
             </div>
-            <button 
+            <button
               onClick={() => setShowAvailabilityModal(true)}
-              className="bg-primary-600 text-white px-4 py-2 rounded-lg hover:bg-primary-700 transition-colors"
+              className="bg-primary-500 text-white px-4 py-2 rounded-lg hover:bg-primary-600 transition-colors"
             >
               Set Availability
             </button>
@@ -108,8 +107,8 @@ const LanguagePartnerDashboard: React.FC = () => {
 
       {/* Availability Modal */}
       {showAvailabilityModal && (
-        <AvailabilityModal 
-          onClose={() => setShowAvailabilityModal(false)} 
+        <AvailabilityModal
+          onClose={() => setShowAvailabilityModal(false)}
           tutorId={user?.id.toString() || ''}
         />
       )}
@@ -212,13 +211,13 @@ const LanguagePartnerDashboard: React.FC = () => {
                         </p>
                       </div>
                       <div className="flex space-x-2">
-                        <button 
+                        <button
                           className="px-3 py-1 text-sm rounded-md bg-green-50 text-green-700 hover:bg-green-100 transition-colors"
                           onClick={() => handleUpdateStatus(session.id, 'completed')}
                         >
                           Complete
                         </button>
-                        <button 
+                        <button
                           className="px-3 py-1 text-sm rounded-md bg-red-50 text-red-700 hover:bg-red-100 transition-colors"
                           onClick={() => handleUpdateStatus(session.id, 'cancelled')}
                         >

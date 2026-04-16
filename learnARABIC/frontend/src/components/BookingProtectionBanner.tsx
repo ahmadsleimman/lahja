@@ -1,4 +1,4 @@
-/**
+﻿/**
  * BookingProtectionBanner Component
  * Shows when users don't have session credits and need to purchase
  */
@@ -62,10 +62,10 @@ const BookingProtectionBanner: React.FC<BookingProtectionBannerProps> = ({
               How Session Credits Work
             </h4>
             <ul className="text-sm text-gray-700 space-y-1">
-              <li>• Each tutoring session requires 1 session credit</li>
-              <li>• Credits are valid for the duration specified in your bundle</li>
-              <li>• Use credits with any available tutor</li>
-              <li>• No hidden fees or additional charges</li>
+              <li>â€¢ Each tutoring session requires 1 session credit</li>
+              <li>â€¢ Credits are valid for the duration specified in your bundle</li>
+              <li>â€¢ Use credits with any available tutor</li>
+              <li>â€¢ No hidden fees or additional charges</li>
             </ul>
           </div>
           
@@ -77,9 +77,9 @@ const BookingProtectionBanner: React.FC<BookingProtectionBannerProps> = ({
                   <div key={bundle.id} className="bg-white rounded-lg border border-gray-200 p-3">
                     <div className="text-center">
                       <h5 className="font-semibold text-gray-900">{bundle.name}</h5>
-                      <p className="text-2xl font-bold text-emerald-600">${bundle.price}</p>
+                      <p className="text-2xl font-bold text-primary-600">${bundle.price}</p>
                       <p className="text-sm text-gray-600">
-                        {bundle.session_count} sessions • ${bundle.price_per_session}/session
+                        {bundle.session_count} sessions â€¢ ${bundle.price_per_session}/session
                       </p>
                       <p className="text-xs text-gray-500 mt-1">
                         Valid for {bundle.validity_days} days
@@ -116,3 +116,4 @@ const BookingProtectionBanner: React.FC<BookingProtectionBannerProps> = ({
 };
 
 export default BookingProtectionBanner;
+

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import Avatar from '../components/Avatar';
+import PageLoader from '../components/ui/PageLoader';
 import { useAuth } from '../contexts/AuthContext';
 
 interface TutorStats {
@@ -184,20 +185,11 @@ const TutorDashboard: React.FC = () => {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-gray-50">
-        <div className="flex items-center justify-center py-20">
-          <div className="text-center">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-brand-400 mb-4"></div>
-            <p className="text-brand-400 font-medium">Loading your dashboard...</p>
-          </div>
-        </div>
-      </div>
-    );
+    return <PageLoader variant="dashboard" message="Loading your dashboard..." />;
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen" style={{ backgroundColor: '#F8F5F0' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Welcome Header */}
         <div className="mb-8">
@@ -211,9 +203,9 @@ const TutorDashboard: React.FC = () => {
 
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-6 mb-8">
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+          <div className="bg-white rounded-xl p-6 shadow-sm border" style={{ borderColor: '#E5E0D8' }}>
             <div className="flex items-center">
-              <div className="bg-brand-100 rounded-lg p-3">
+              <div className="bg-primary-50 rounded-lg p-3">
                 <span className="text-2xl">📚</span>
               </div>
               <div className="ml-4">
@@ -223,7 +215,7 @@ const TutorDashboard: React.FC = () => {
             </div>
           </div>
 
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
+          <div className="bg-white rounded-xl p-6 shadow-sm border" style={{ borderColor: '#E5E0D8' }}>
             <div className="flex items-center">
               <div className="bg-orange-100 rounded-lg p-3">
                 <span className="text-2xl">⏳</span>
@@ -343,7 +335,7 @@ const TutorDashboard: React.FC = () => {
                         <div className="flex space-x-3">
                           <button
                             onClick={() => handleAcceptRequest(request.id)}
-                            className="bg-brand-400 hover:bg-brand-500 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
+                            className="bg-primary-500 hover:bg-primary-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors"
                           >
                             Accept
                           </button>
@@ -424,7 +416,7 @@ const TutorDashboard: React.FC = () => {
                               href={session.meetingLink}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded text-sm font-medium transition-colors"
+                              className="bg-primary-500 hover:bg-primary-600 text-white px-3 py-1 rounded text-sm font-medium transition-colors"
                             >
                               Join Meeting
                             </a>

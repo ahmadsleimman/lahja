@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import {
   CreditCardIcon,
   ClockIcon,
@@ -71,7 +71,7 @@ const SessionCreditsComponent: React.FC<SessionCreditsProps> = ({
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'active':
-        return 'text-emerald-600 bg-emerald-50';
+        return 'text-primary-600 bg-primary-50';
       case 'expired':
         return 'text-red-600 bg-red-50';
       case 'used_up':
@@ -119,7 +119,7 @@ const SessionCreditsComponent: React.FC<SessionCreditsProps> = ({
   return (
     <div className="space-y-6">
       {/* Credits Overview Card */}
-      <div className="bg-gradient-to-r from-emerald-500 to-blue-600 rounded-xl shadow-lg text-white p-6">
+      <div className="bg-gradient-to-r from-primary-500 to-blue-600 rounded-xl shadow-lg text-white p-6">
         <div className="flex items-center justify-between">
           <div>
             <div className="flex items-center space-x-2 mb-2">
@@ -127,7 +127,7 @@ const SessionCreditsComponent: React.FC<SessionCreditsProps> = ({
               <h2 className="text-lg font-semibold">Session Credits</h2>
             </div>
             <div className="text-3xl font-bold mb-1">{totalCredits}</div>
-            <div className="text-emerald-100">
+            <div className="text-primary-100">
               {activeBundles.length} active bundle{activeBundles.length !== 1 ? 's' : ''}
             </div>
           </div>
@@ -136,18 +136,18 @@ const SessionCreditsComponent: React.FC<SessionCreditsProps> = ({
             <button
               onClick={refreshCredits}
               disabled={refreshing}
-              className="text-white hover:text-emerald-100 mb-4 transition-colors"
+              className="text-white hover:text-primary-100 mb-4 transition-colors"
               title="Refresh credits"
             >
               <div className={`w-5 h-5 ${refreshing ? 'animate-spin' : ''}`}>
-                ↻
+                â†»
               </div>
             </button>
             
             {showPurchaseButton && onPurchaseClick && (
               <button
                 onClick={onPurchaseClick}
-                className="bg-white text-emerald-600 px-4 py-2 rounded-lg font-medium hover:bg-emerald-50 transition-colors flex items-center space-x-2"
+                className="bg-white text-primary-600 px-4 py-2 rounded-lg font-medium hover:bg-primary-50 transition-colors flex items-center space-x-2"
               >
                 <PlusIcon className="w-4 h-4" />
                 <span>Buy More</span>
@@ -183,7 +183,7 @@ const SessionCreditsComponent: React.FC<SessionCreditsProps> = ({
                     </div>
                     
                     <div className="text-right">
-                      <div className="text-lg font-semibold text-emerald-600">
+                      <div className="text-lg font-semibold text-primary-600">
                         {userBundle.remaining_sessions}
                       </div>
                       <div className="text-xs text-gray-500">sessions left</div>
@@ -198,7 +198,7 @@ const SessionCreditsComponent: React.FC<SessionCreditsProps> = ({
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-2">
                       <div 
-                        className="bg-emerald-600 h-2 rounded-full transition-all duration-300" 
+                        className="bg-primary-600 h-2 rounded-full transition-all duration-300" 
                         style={{ width: `${100 - userBundle.progress_percentage}%` }}
                       />
                     </div>
@@ -224,7 +224,7 @@ const SessionCreditsComponent: React.FC<SessionCreditsProps> = ({
                     </div>
                     
                     {userBundle.remaining_sessions > 0 && (
-                      <span className="text-xs text-emerald-600 font-medium">
+                      <span className="text-xs text-primary-600 font-medium">
                         Ready to book
                       </span>
                     )}
@@ -249,7 +249,7 @@ const SessionCreditsComponent: React.FC<SessionCreditsProps> = ({
           {showPurchaseButton && onPurchaseClick && (
             <button
               onClick={onPurchaseClick}
-              className="bg-emerald-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-emerald-700 transition-colors inline-flex items-center space-x-2"
+              className="bg-primary-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-primary-700 transition-colors inline-flex items-center space-x-2"
             >
               <PlusIcon className="w-5 h-5" />
               <span>Purchase Session Bundle</span>
@@ -297,8 +297,8 @@ const SessionCreditsComponent: React.FC<SessionCreditsProps> = ({
           </h3>
           
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="text-center p-4 bg-emerald-50 rounded-lg">
-              <div className="text-2xl font-bold text-emerald-600 mb-1">
+            <div className="text-center p-4 bg-primary-50 rounded-lg">
+              <div className="text-2xl font-bold text-primary-600 mb-1">
                 {userBundles.reduce((sum, bundle) => sum + bundle.used_sessions, 0)}
               </div>
               <div className="text-sm text-gray-600">Total Sessions</div>
@@ -325,3 +325,4 @@ const SessionCreditsComponent: React.FC<SessionCreditsProps> = ({
 };
 
 export default SessionCreditsComponent;
+

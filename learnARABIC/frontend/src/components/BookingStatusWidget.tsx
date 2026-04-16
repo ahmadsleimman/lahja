@@ -1,4 +1,4 @@
-/**
+﻿/**
  * BookingStatusWidget Component
  * Dashboard widget showing user's booking eligibility and credits
  */
@@ -121,28 +121,28 @@ const BookingStatusWidget: React.FC = () => {
       {/* Session Credits Status */}
       <div className={`rounded-lg p-4 mb-4 border-l-4 ${
         canBook 
-          ? 'bg-emerald-50 border-emerald-400' 
+          ? 'bg-primary-50 border-primary-400' 
           : 'bg-amber-50 border-amber-400'
       }`}>
         <div className="flex items-center space-x-3">
           {canBook ? (
-            <CheckCircleIcon className="w-6 h-6 text-emerald-600" />
+            <CheckCircleIcon className="w-6 h-6 text-primary-600" />
           ) : (
             <ExclamationTriangleIcon className="w-6 h-6 text-amber-600" />
           )}
           <div className="flex-1">
             <div className="flex items-center justify-between">
-              <h4 className={`font-medium ${canBook ? 'text-emerald-800' : 'text-amber-800'}`}>
+              <h4 className={`font-medium ${canBook ? 'text-primary-800' : 'text-amber-800'}`}>
                 Session Credits
               </h4>
               <div className="flex items-center space-x-2">
-                <CreditCardIcon className={`w-4 h-4 ${canBook ? 'text-emerald-600' : 'text-amber-600'}`} />
-                <span className={`font-bold ${canBook ? 'text-emerald-600' : 'text-amber-600'}`}>
+                <CreditCardIcon className={`w-4 h-4 ${canBook ? 'text-primary-600' : 'text-amber-600'}`} />
+                <span className={`font-bold ${canBook ? 'text-primary-600' : 'text-amber-600'}`}>
                   {bookingSummary?.session_credits.total_available || 0}
                 </span>
               </div>
             </div>
-            <p className={`text-sm ${canBook ? 'text-emerald-700' : 'text-amber-700'}`}>
+            <p className={`text-sm ${canBook ? 'text-primary-700' : 'text-amber-700'}`}>
               {canBook 
                 ? `You have ${bookingSummary?.session_credits.total_available} credits available for booking`
                 : 'Purchase a session bundle to start booking tutoring sessions'
@@ -225,3 +225,4 @@ const BookingStatusWidget: React.FC = () => {
 };
 
 export default BookingStatusWidget;
+

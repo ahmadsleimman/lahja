@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import PageLoader from '../components/ui/PageLoader';
 import { useGetCoursesQuery } from '../services/api';
 import '../styles/marketing-pages.css';
 
@@ -27,6 +28,7 @@ interface CourseFilters {
 
 const CoursesPage: React.FC = () => {
   console.log('CoursesPage component mounting...');
+  const navigate = useNavigate();
   const [filters, setFilters] = useState<CourseFilters>({
     level: 'all',
     course_type: 'all',
@@ -97,23 +99,29 @@ const CoursesPage: React.FC = () => {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-brand-400"></div>
-          <p className="mt-4 text-gray-600">Loading courses...</p>
-        </div>
-      </div>
-    );
+    return <PageLoader variant="courses" message="Loading courses..." />;
   }
 
   return (
     <div className="min-h-screen bg-white">
       {/* Page Content */}
       <div className="container mx-auto px-6 py-8">
+        {/* Back Button */}
+        <button
+          onClick={() => navigate('/dashboard')}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold mb-8 transition-all"
+          style={{ backgroundColor: '#e6f4f5', color: '#006D77', border: '1.5px solid #006D77' }}
+          onMouseEnter={e => { e.currentTarget.style.backgroundColor = '#006D77'; e.currentTarget.style.color = '#ffffff'; }}
+          onMouseLeave={e => { e.currentTarget.style.backgroundColor = '#e6f4f5'; e.currentTarget.style.color = '#006D77'; }}
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-4 h-4">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M10.5 19.5 3 12m0 0 7.5-7.5M3 12h18" />
+          </svg>
+          Back to Dashboard
+        </button>
         {/* Hero Section */}
         <div className="text-center mb-12">
-          <h1 className="text-3xl font-bold text-brand-400 mb-4" style={{fontFamily: 'Amiri, serif', direction: 'rtl'}}>
+          <h1 className="text-3xl font-bold text-brand-400 mb-4" style={{ fontFamily: 'Amiri, serif', direction: 'rtl' }}>
             دورات اللغة العربية
           </h1>
           <h2 className="text-3xl font-bold text-gray-800 mb-4">
@@ -275,7 +283,7 @@ const CoursesPage: React.FC = () => {
               <p className="text-white/90 mb-6">
                 Join thousands of students who are mastering Arabic with our expert-designed courses
               </p>
-              <div className="mb-4 text-white/90" style={{fontFamily: 'Amiri, serif', direction: 'rtl'}}>
+              <div className="mb-4 text-white/90" style={{ fontFamily: 'Amiri, serif', direction: 'rtl' }}>
                 ابدأ رحلتك في تعلم اللغة العربية
               </div>
               <Link

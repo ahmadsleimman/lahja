@@ -1,6 +1,8 @@
 {
+  "$schema": "https://json.schemastore.org/tsconfig.json",
   "compilerOptions": {
-    "target": "es5",
+    "ignoreDeprecations": "6.0",
+    "target": "ES5",
     "lib": [
       "dom",
       "dom.iterable",

@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { CheckIcon, GlobeAltIcon, ChartBarIcon } from '@heroicons/react/24/outline';
 
 interface Dialect {
@@ -140,7 +140,7 @@ const DialectSelector: React.FC = () => {
 
   const getDifficultyColor = (difficulty: string) => {
     switch (difficulty.toLowerCase()) {
-      case 'easy': return 'text-green-600 bg-green-50';
+      case 'easy': return 'text-primary-600 bg-green-50';
       case 'medium': return 'text-yellow-600 bg-yellow-50';
       case 'medium-hard': return 'text-orange-600 bg-orange-50';
       case 'hard': return 'text-red-600 bg-red-50';
@@ -151,7 +151,7 @@ const DialectSelector: React.FC = () => {
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
-      case 'high': return 'text-green-700 bg-green-100 border-green-200';
+      case 'high': return 'text-primary-700 bg-green-100 border-green-200';
       case 'medium': return 'text-yellow-700 bg-yellow-100 border-yellow-200';
       case 'low': return 'text-gray-700 bg-gray-100 border-gray-200';
       default: return 'text-gray-700 bg-gray-100 border-gray-200';
@@ -161,7 +161,7 @@ const DialectSelector: React.FC = () => {
   if (loading) {
     return (
       <div className="flex justify-center items-center min-h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div>
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600"></div>
       </div>
     );
   }
@@ -170,7 +170,7 @@ const DialectSelector: React.FC = () => {
     <div className="max-w-6xl mx-auto p-6">
       {/* Header */}
       <div className="text-center mb-8">
-        <GlobeAltIcon className="h-12 w-12 text-green-600 mx-auto mb-4" />
+        <GlobeAltIcon className="h-12 w-12 text-primary-600 mx-auto mb-4" />
         <h1 className="text-3xl font-bold text-gray-900 mb-2">Choose Your Arabic Dialect</h1>
         <p className="text-gray-600 max-w-2xl mx-auto">
           Select which variety of Arabic you'd like to focus on. Each dialect has its own unique characteristics, 
@@ -191,7 +191,7 @@ const DialectSelector: React.FC = () => {
               onClick={() => setActiveTab(tab.key as any)}
               className={`flex items-center px-4 py-2 rounded-md font-medium transition-colors ${
                 activeTab === tab.key
-                  ? 'bg-white text-green-600 shadow-sm'
+                  ? 'bg-white text-primary-600 shadow-sm'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -217,13 +217,13 @@ const DialectSelector: React.FC = () => {
                   onClick={() => setSelectedPrimaryDialect(dialect.code)}
                   className={`relative p-6 rounded-lg border-2 cursor-pointer transition-all ${
                     selectedPrimaryDialect === dialect.code
-                      ? 'border-green-500 bg-green-50'
+                      ? 'border-primary-500 bg-primary-50'
                       : 'border-gray-200 hover:border-gray-300'
                   }`}
                 >
                   {selectedPrimaryDialect === dialect.code && (
                     <div className="absolute top-4 right-4">
-                      <CheckIcon className="h-5 w-5 text-green-600" />
+                      <CheckIcon className="h-5 w-5 text-primary-600" />
                     </div>
                   )}
                   
@@ -263,14 +263,14 @@ const DialectSelector: React.FC = () => {
                   onClick={() => toggleSecondaryDialect(dialect.code)}
                   className={`p-4 rounded-lg border text-left transition-all ${
                     selectedSecondaryDialects.includes(dialect.code)
-                      ? 'border-green-300 bg-green-50 text-green-800'
+                      ? 'border-primary-300 bg-primary-50 text-primary-800'
                       : 'border-gray-200 hover:border-gray-300 text-gray-700'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-2">
                     <h4 className="font-medium text-sm">{dialect.name.split(' (')[0]}</h4>
                     {selectedSecondaryDialects.includes(dialect.code) && (
-                      <CheckIcon className="h-4 w-4 text-green-600" />
+                      <CheckIcon className="h-4 w-4 text-primary-600" />
                     )}
                   </div>
                   <p className="text-xs opacity-75">{dialect.countries[0]}</p>
@@ -294,7 +294,7 @@ const DialectSelector: React.FC = () => {
                   onClick={() => setExposureLevel(level.value)}
                   className={`p-4 rounded-lg border-2 text-center transition-all ${
                     exposureLevel === level.value
-                      ? 'border-green-500 bg-green-50'
+                      ? 'border-primary-500 bg-primary-50'
                       : 'border-gray-200 hover:border-gray-300'
                   }`}
                 >
@@ -310,7 +310,7 @@ const DialectSelector: React.FC = () => {
             <button
               onClick={savePreferences}
               disabled={!selectedPrimaryDialect || saving}
-              className="bg-green-600 text-white px-8 py-3 rounded-lg font-medium hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="bg-primary-600 text-white px-8 py-3 rounded-lg font-medium hover:bg-primary-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {saving ? 'Saving...' : 'Save Dialect Preferences'}
             </button>
@@ -329,13 +329,13 @@ const DialectSelector: React.FC = () => {
                 <div
                   key={progress.dialect}
                   className={`p-6 rounded-lg border-2 ${
-                    progress.is_primary ? 'border-green-500 bg-green-50' : 'border-gray-200'
+                    progress.is_primary ? 'border-primary-500 bg-primary-50' : 'border-gray-200'
                   }`}
                 >
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="font-bold text-lg">{progress.dialect_display}</h3>
                     {progress.is_primary && (
-                      <span className="bg-green-600 text-white text-xs px-2 py-1 rounded-full">
+                      <span className="bg-primary-600 text-white text-xs px-2 py-1 rounded-full">
                         Primary
                       </span>
                     )}
@@ -349,7 +349,7 @@ const DialectSelector: React.FC = () => {
                       </div>
                       <div className="w-full bg-gray-200 rounded-full h-2">
                         <div
-                          className="bg-green-600 h-2 rounded-full transition-all"
+                          className="bg-primary-600 h-2 rounded-full transition-all"
                           style={{ width: `${progress.completion}%` }}
                         ></div>
                       </div>
@@ -357,7 +357,7 @@ const DialectSelector: React.FC = () => {
                     
                     <div>
                       <span className="text-sm text-gray-600">Current Level: </span>
-                      <span className="font-medium text-green-700">{progress.level}</span>
+                      <span className="font-medium text-primary-700">{progress.level}</span>
                     </div>
                   </div>
                 </div>
@@ -435,3 +435,4 @@ const DialectSelector: React.FC = () => {
 };
 
 export default DialectSelector;
+

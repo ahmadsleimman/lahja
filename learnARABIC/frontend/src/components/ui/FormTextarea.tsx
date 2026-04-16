@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+﻿import React, { forwardRef } from 'react';
 
 export interface FormTextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
   label?: string;
@@ -25,7 +25,7 @@ const FormTextarea = forwardRef<HTMLTextAreaElement, FormTextareaProps>(({
   
   const baseClasses = `
     w-full px-4 py-3 text-gray-900 transition-colors duration-200 
-    ${error ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-emerald-500 focus:border-emerald-500'}
+    ${error ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-primary-500 focus:border-primary-500'}
     ${fullWidth ? 'w-full' : ''}
     resize-${resize}
   `;
@@ -67,3 +67,4 @@ const FormTextarea = forwardRef<HTMLTextAreaElement, FormTextareaProps>(({
 FormTextarea.displayName = 'FormTextarea';
 
 export default FormTextarea;
+

@@ -2,6 +2,7 @@ import { CalendarIcon, ClockIcon } from '@heroicons/react/24/outline';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import Avatar from '../components/Avatar';
+import PageLoader from '../components/ui/PageLoader';
 
 interface TimeSlot {
   id: number;
@@ -40,8 +41,8 @@ const AvailabilityBookingPage: React.FC = () => {
 
   const fetchTutorAndAvailability = async () => {
     try {
-      // Fetch tutor details
-      const tutorResponse = await fetch(`/api/tutoring/tutors/${tutorId}/`, {
+      // Fetch tutor details from lahja
+      const tutorResponse = await fetch(`http://localhost:8000/api/lahja/teachers/${tutorId}/`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
         },
@@ -52,9 +53,9 @@ const AvailabilityBookingPage: React.FC = () => {
         setTutor(tutorData);
       }
 
-      // Fetch availability
+      // Fetch availability from lahja
       const availabilityResponse = await fetch(
-        `/api/tutoring/availability/?tutor_id=${tutorId}&date=${selectedDate}`,
+        `http://localhost:8000/api/lahja/availability/?user_id=${tutorId}&date=${selectedDate}`,
         {
           headers: {
             'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
@@ -64,7 +65,7 @@ const AvailabilityBookingPage: React.FC = () => {
 
       if (availabilityResponse.ok) {
         const availabilityData = await availabilityResponse.json();
-        setAvailableSlots(availabilityData.data || availabilityData.results || []);
+        setAvailableSlots(availabilityData.results || availabilityData.data || availabilityData || []);
       }
     } catch (err) {
       console.error('Error fetching data:', err);
@@ -84,19 +85,18 @@ const AvailabilityBookingPage: React.FC = () => {
     setError(null);
 
     try {
-      const response = await fetch('/api/tutoring/bookings/', {
+      const response = await fetch('http://localhost:8000/api/lahja/sessions/', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          tutor_id: tutorId,
+          teacher_id: tutorId,
           availability_slot_id: selectedSlot.id,
-          session_date: selectedDate,
+          date: selectedDate,
           start_time: selectedSlot.start_time,
-          duration_minutes: 60,
-          session_type: 'conversation',
+          end_time: selectedSlot.end_time,
         }),
       });
 
@@ -111,7 +111,7 @@ const AvailabilityBookingPage: React.FC = () => {
           },
         });
       } else {
-        setError(data.message || 'Failed to book session. Please try again.');
+        setError(data.message || data.detail || 'Failed to book session. Please try again.');
       }
     } catch (err) {
       console.error('Error booking session:', err);
@@ -145,14 +145,7 @@ const AvailabilityBookingPage: React.FC = () => {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-500 mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading availability...</p>
-        </div>
-      </div>
-    );
+    return <PageLoader variant="booking" message="Loading availability..." />;
   }
 
   return (
@@ -208,11 +201,10 @@ const AvailabilityBookingPage: React.FC = () => {
                         setSelectedDate(dateStr);
                         setSelectedSlot(null);
                       }}
-                      className={`p-3 rounded-lg border-2 transition-all ${
-                        isSelected
-                          ? 'border-brand-500 bg-brand-50'
-                          : 'border-gray-200 hover:border-brand-300'
-                      }`}
+                      className={`p-3 rounded-lg border-2 transition-all ${isSelected
+                        ? 'border-brand-500 bg-brand-50'
+                        : 'border-gray-200 hover:border-brand-300'
+                        }`}
                     >
                       <div className="text-xs text-gray-600 mb-1">
                         {date.toLocaleDateString('en-US', { weekday: 'short' })}
@@ -244,13 +236,12 @@ const AvailabilityBookingPage: React.FC = () => {
                       key={slot.id}
                       onClick={() => setSelectedSlot(slot)}
                       disabled={!slot.is_available}
-                      className={`p-3 rounded-lg border-2 transition-all ${
-                        selectedSlot?.id === slot.id
-                          ? 'border-brand-500 bg-brand-50'
-                          : slot.is_available
+                      className={`p-3 rounded-lg border-2 transition-all ${selectedSlot?.id === slot.id
+                        ? 'border-brand-500 bg-brand-50'
+                        : slot.is_available
                           ? 'border-gray-200 hover:border-brand-300'
                           : 'border-gray-100 bg-gray-50 cursor-not-allowed opacity-50'
-                      }`}
+                        }`}
                     >
                       <div className="font-semibold text-gray-900">
                         {formatTime(slot.start_time)}
@@ -273,11 +264,11 @@ const AvailabilityBookingPage: React.FC = () => {
                   <div className="font-semibold text-gray-900">
                     {selectedDate
                       ? new Date(selectedDate).toLocaleDateString('en-US', {
-                          weekday: 'long',
-                          year: 'numeric',
-                          month: 'long',
-                          day: 'numeric',
-                        })
+                        weekday: 'long',
+                        year: 'numeric',
+                        month: 'long',
+                        day: 'numeric',
+                      })
                       : 'Not selected'}
                   </div>
                 </div>

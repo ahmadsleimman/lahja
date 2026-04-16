@@ -1,272 +1,337 @@
-import {
-    AcademicCapIcon,
-    ChartBarIcon,
-    CheckCircleIcon,
-    ClockIcon,
-    GlobeAltIcon,
-    PlayCircleIcon,
-    SparklesIcon,
-    StarIcon,
-    TrophyIcon,
-    UserGroupIcon
-} from '@heroicons/react/24/outline';
-import React from 'react';
-import { Link } from 'react-router-dom';
+﻿import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../contexts/AuthContext';
+import './HomePage.css';
 
-const HomePagePro: React.FC = () => {
+const HomePagePro = () => {
+  const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
+
+  // Smart CTA: authenticated users go straight to bundle selection;
+  // guests are sent to register with a ?next redirect so after sign-up
+  // they land on the bundle selection page automatically.
+  const handleStartLearning = () => {
+    if (isAuthenticated) {
+      navigate('/bundle-selection');
+    } else {
+      navigate('/register?next=/bundle-selection');
+    }
+  };
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && e.target.classList.add('visible')),
+      { threshold: 0.1, rootMargin: '0px 0px -60px 0px' }
+    );
+    document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
+
+  const CheckIcon = ({ light }: { light?: boolean }) => (
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+      <path
+        d="M2 7l3.5 3.5 6.5-6"
+        stroke={light ? 'rgba(255,255,255,0.85)' : '#006D77'}
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-gray-50">
-      {/* Hero Section */}
-      <section className="pt-20 pb-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            {/* Left Content */}
-            <div className="space-y-8">
-              <div className="inline-flex items-center bg-brand-50 border border-brand-200 px-4 py-2 rounded-full">
-                <SparklesIcon className="w-5 h-5 text-brand-400 mr-2" />
-                <span className="text-brand-700 font-semibold text-sm">AI-Powered Arabic Learning</span>
+    <div className="hp">
+
+      {/*
+          HERO
+           */}
+      <section className="hp-hero">
+        <div className="hp-hero__bg" />
+        <div className="hp-hero__particles">
+          {[...Array(6)].map((_, i) => <span key={i} className="hp-hero__particle" />)}
+        </div>
+
+        <div className="hp-wrap hp-hero__inner">
+
+          {/* Left  copy */}
+          <div className="hp-hero__text reveal fade-up">
+            <span className="hp-badge"> AI-Powered Arabic Learning</span>
+            <h1 className="hp-hero__h1">
+              Master Arabic<br />
+              <span className="hp-hero__accent">with Confidence</span>
+            </h1>
+            <p className="hp-hero__sub">
+              Join 50,000&nbsp;+ learners on the only platform that pairs native tutors,
+              AI-powered feedback, and authentic cultural immersion.
+            </p>
+            <div className="hp-hero__actions">
+              <button onClick={handleStartLearning} className="hp-btn hp-btn--primary">Start Learning Free</button>
+              <a href="#features" className="hp-btn hp-btn--ghost">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="2" />
+                  <polygon points="10,8 16,12 10,16" fill="currentColor" />
+                </svg>
+                See How It Works
+              </a>
+            </div>
+            <div className="hp-hero__stats">
+              <div className="hp-hero__stat">
+                <strong>50K+</strong><span>Active Learners</span>
               </div>
-
-              <h1 className="font-display text-5xl lg:text-6xl font-bold text-gray-900 leading-tight">
-                Master Arabic
-                <span className="block text-brand-400 mt-2">The Professional Way</span>
-              </h1>
-
-              <p className="text-xl text-gray-600 leading-relaxed">
-                Learn Arabic the smart way. Our AI-powered platform combines personalized lessons,
-                native tutors, and cultural immersion to help you achieve fluency faster.
-              </p>
-
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Link
-                  to="/register"
-                  className="inline-flex items-center justify-center bg-brand-400 text-white px-8 py-4 rounded-xl font-bold text-lg hover:bg-brand-500 transition shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
-                >
-                  <PlayCircleIcon className="w-6 h-6 mr-2" />
-                  Start Learning Free
-                </Link>
-                <Link
-                  to="/demo"
-                  className="inline-flex items-center justify-center border-2 border-gray-300 text-gray-700 px-8 py-4 rounded-xl font-bold text-lg hover:border-brand-400 hover:text-brand-400 transition"
-                >
-                  Watch Demo
-                </Link>
+              <div className="hp-hero__stat-divider" />
+              <div className="hp-hero__stat">
+                <strong>200+</strong><span>Native Tutors</span>
               </div>
-
-              {/* Stats */}
-              <div className="grid grid-cols-3 gap-6 pt-8 border-t border-gray-200">
-                <div>
-                  <div className="text-3xl font-bold text-gray-900">50K+</div>
-                  <div className="text-sm text-gray-600">Active Learners</div>
-                </div>
-                <div>
-                  <div className="text-3xl font-bold text-gray-900">200+</div>
-                  <div className="text-sm text-gray-600">Native Tutors</div>
-                </div>
-                <div>
-                  <div className="text-3xl font-bold text-gray-900">4.9★</div>
-                  <div className="text-sm text-gray-600">Avg Rating</div>
-                </div>
+              <div className="hp-hero__stat-divider" />
+              <div className="hp-hero__stat">
+                <strong>4.9</strong><span>Avg Rating</span>
               </div>
             </div>
+          </div>
 
-            {/* Right Visual */}
-            <div className="relative">
-              <div className="aspect-square bg-gradient-to-br from-brand-100 to-brand-50 rounded-3xl p-8 shadow-2xl">
-                <div className="w-full h-full bg-white rounded-2xl shadow-inner flex items-center justify-center">
-                  <div className="text-center space-y-4">
-                    <div className="text-6xl font-arabic">مرحباً</div>
-                    <div className="text-2xl text-gray-600">Welcome to Arabic</div>
-                  </div>
+          {/* Right  image */}
+          <div className="hp-hero__visual reveal fade-right">
+            <div className="hp-hero__img-wrap">
+              <img src="/brand-1.png" alt="Lahja learning environment" className="hp-hero__img" />
+              <div className="hp-hero__img-badge hp-hero__img-badge--tl">
+                <span className="hp-hero__img-badge-icon"></span>
+                <div>
+                  <strong>8 Dialects</strong>
+                  <span>All Arabic varieties</span>
                 </div>
               </div>
-
-              {/* Floating Cards */}
-              <div className="absolute -top-4 -right-4 bg-white p-4 rounded-xl shadow-lg">
-                <div className="flex items-center space-x-2">
-                  <CheckCircleIcon className="w-6 h-6 text-green-500" />
-                  <span className="font-semibold text-sm">AI Pronunciation</span>
-                </div>
-              </div>
-
-              <div className="absolute -bottom-4 -left-4 bg-white p-4 rounded-xl shadow-lg">
-                <div className="flex items-center space-x-2">
-                  <UserGroupIcon className="w-6 h-6 text-brand-400" />
-                  <span className="font-semibold text-sm">Live Tutors 24/7</span>
+              <div className="hp-hero__img-badge hp-hero__img-badge--br">
+                <span className="hp-hero__img-badge-icon"></span>
+                <div>
+                  <strong>AI Feedback</strong>
+                  <span>Instant corrections</span>
                 </div>
               </div>
             </div>
           </div>
         </div>
+
+        {/* Wave divider */}
+        <div className="hp-hero__wave">
+          <svg viewBox="0 0 1440 70" fill="none" preserveAspectRatio="none">
+            <path d="M0,35 C360,80 1080,0 1440,35 L1440,70 L0,70 Z" fill="#F8F5F0" />
+          </svg>
+        </div>
       </section>
 
-      {/* Features Section */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="font-display text-4xl font-bold text-gray-900 mb-4">
-              Everything You Need to Master Arabic
-            </h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              A complete learning ecosystem powered by AI and supported by native speakers
+
+      {/*
+          FEATURES
+           */}
+      <section className="hp-features" id="features">
+        <div className="hp-wrap">
+          <div className="hp-section-header reveal fade-up">
+            <span className="hp-eyebrow">What You Get</span>
+            <h2 className="hp-section-title">Everything You Need to Master Arabic</h2>
+            <p className="hp-section-sub">
+              A complete learning ecosystem powered by AI and supported by native speakers.
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {/* Feature 1 */}
-            <div className="group p-8 bg-gradient-to-br from-gray-50 to-white rounded-2xl border border-gray-200 hover:border-brand-400 hover:shadow-lg transition">
-              <div className="w-14 h-14 bg-brand-100 rounded-xl flex items-center justify-center mb-6 group-hover:bg-brand-400 transition">
-                <SparklesIcon className="w-7 h-7 text-brand-400 group-hover:text-white transition" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-3">AI-Powered Learning</h3>
-              <p className="text-gray-600">
-                Personalized lessons that adapt to your pace, with instant feedback on pronunciation and grammar.
-              </p>
-            </div>
-
-            {/* Feature 2 */}
-            <div className="group p-8 bg-gradient-to-br from-gray-50 to-white rounded-2xl border border-gray-200 hover:border-brand-400 hover:shadow-lg transition">
-              <div className="w-14 h-14 bg-brand-100 rounded-xl flex items-center justify-center mb-6 group-hover:bg-brand-400 transition">
-                <UserGroupIcon className="w-7 h-7 text-brand-400 group-hover:text-white transition" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-3">Native Tutors</h3>
-              <p className="text-gray-600">
-                Connect with certified native Arabic speakers for 1-on-1 sessions tailored to your goals.
-              </p>
-            </div>
-
-            {/* Feature 3 */}
-            <div className="group p-8 bg-gradient-to-br from-gray-50 to-white rounded-2xl border border-gray-200 hover:border-brand-400 hover:shadow-lg transition">
-              <div className="w-14 h-14 bg-brand-100 rounded-xl flex items-center justify-center mb-6 group-hover:bg-brand-400 transition">
-                <AcademicCapIcon className="w-7 h-7 text-brand-400 group-hover:text-white transition" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-3">Structured Curriculum</h3>
-              <p className="text-gray-600">
-                From A1 to C2 levels with comprehensive courses covering all aspects of the Arabic language.
-              </p>
-            </div>
-
-            {/* Feature 4 */}
-            <div className="group p-8 bg-gradient-to-br from-gray-50 to-white rounded-2xl border border-gray-200 hover:border-brand-400 hover:shadow-lg transition">
-              <div className="w-14 h-14 bg-brand-100 rounded-xl flex items-center justify-center mb-6 group-hover:bg-brand-400 transition">
-                <ChartBarIcon className="w-7 h-7 text-brand-400 group-hover:text-white transition" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-3">Progress Tracking</h3>
-              <p className="text-gray-600">
-                Detailed analytics and achievements to keep you motivated and on track to fluency.
-              </p>
-            </div>
-
-            {/* Feature 5 */}
-            <div className="group p-8 bg-gradient-to-br from-gray-50 to-white rounded-2xl border border-gray-200 hover:border-brand-400 hover:shadow-lg transition">
-              <div className="w-14 h-14 bg-brand-100 rounded-xl flex items-center justify-center mb-6 group-hover:bg-brand-400 transition">
-                <GlobeAltIcon className="w-7 h-7 text-brand-400 group-hover:text-white transition" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-3">Multiple Dialects</h3>
-              <p className="text-gray-600">
-                Learn MSA or regional dialects like Egyptian, Levantine, Gulf, and more.
-              </p>
-            </div>
-
-            {/* Feature 6 */}
-            <div className="group p-8 bg-gradient-to-br from-gray-50 to-white rounded-2xl border border-gray-200 hover:border-brand-400 hover:shadow-lg transition">
-              <div className="w-14 h-14 bg-brand-100 rounded-xl flex items-center justify-center mb-6 group-hover:bg-brand-400 transition">
-                <ClockIcon className="w-7 h-7 text-brand-400 group-hover:text-white transition" />
-              </div>
-              <h3 className="text-xl font-bold text-gray-900 mb-3">Learn Anytime</h3>
-              <p className="text-gray-600">
-                24/7 access to lessons, AI chat practice, and flexible tutor scheduling that fits your life.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* How It Works */}
-      <section className="py-20 bg-gradient-to-b from-gray-50 to-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="font-display text-4xl font-bold text-gray-900 mb-4">
-              Your Journey to Arabic Fluency
-            </h2>
-            <p className="text-xl text-gray-600">Simple, effective, and proven methodology</p>
-          </div>
-
-          <div className="grid md:grid-cols-4 gap-8">
+          <div className="hp-features__grid">
             {[
-              { step: '01', title: 'Take Placement Test', desc: 'AI assesses your current level', icon: AcademicCapIcon },
-              { step: '02', title: 'Get Custom Plan', desc: 'Personalized learning path', icon: ChartBarIcon },
-              { step: '03', title: 'Learn & Practice', desc: 'Interactive lessons & AI chat', icon: SparklesIcon },
-              { step: '04', title: 'Master with Tutors', desc: 'Live sessions with natives', icon: UserGroupIcon }
-            ].map((item, idx) => (
-              <div key={idx} className="relative">
-                <div className="text-center">
-                  <div className="inline-flex items-center justify-center w-16 h-16 bg-brand-400 text-white rounded-full font-bold text-xl mb-4">
-                    {item.step}
-                  </div>
-                  <div className="bg-white p-6 rounded-xl shadow-md">
-                    <item.icon className="w-8 h-8 text-brand-400 mx-auto mb-3" />
-                    <h3 className="font-bold text-lg text-gray-900 mb-2">{item.title}</h3>
-                    <p className="text-gray-600 text-sm">{item.desc}</p>
-                  </div>
+              { icon: '🤖', title: 'AI-Powered Learning', desc: 'Get instant feedback on pronunciation, grammar and vocabulary with advanced AI technology.' },
+              { icon: '👩‍🏫', title: 'Native Tutors 24/7', desc: 'Connect with certified native Arabic tutors available around the clock for personalised lessons.' },
+              { icon: '📋', title: 'Structured Curriculum', desc: 'Follow a proven learning path from beginner to advanced with comprehensive course materials.' },
+              { icon: '📊', title: 'Progress Tracking', desc: 'Monitor your improvement with detailed analytics, XP points and milestone achievements.' },
+              { icon: '🌍', title: 'Multiple Dialects', desc: 'Learn MSA plus Egyptian, Levantine, Gulf, and Moroccan dialects with specialist tutors.' },
+              { icon: '🗓️', title: 'Flexible Scheduling', desc: 'Learn at your own pace with on-demand lessons and fully flexible tutor availability.' },
+            ].map((f, i) => (
+              <div
+                key={f.title}
+                className="hp-feature-card reveal fade-up"
+                style={{ transitionDelay: `${i * 70}ms` }}
+              >
+                <div className="hp-feature-card__icon-wrap">
+                  <span className="hp-feature-card__emoji">{f.icon}</span>
                 </div>
-                {idx < 3 && (
-                  <div className="hidden md:block absolute top-8 left-full w-full h-0.5 bg-brand-200 -ml-4 -mr-4" style={{ width: 'calc(100% - 2rem)' }} />
-                )}
+                <h3 className="hp-feature-card__title">{f.title}</h3>
+                <p className="hp-feature-card__desc">{f.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Social Proof */}
-      <section className="py-20 bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center mb-16">
-            <h2 className="font-display text-4xl font-bold text-gray-900 mb-4">
-              Trusted by Thousands of Learners
-            </h2>
-            <div className="flex items-center justify-center space-x-1">
-              {[1,2,3,4,5].map(i => (
-                <StarIcon key={i} className="w-6 h-6 text-yellow-400 fill-current" />
-              ))}
-              <span className="ml-2 text-gray-600 font-semibold">4.9/5 from 12,000+ reviews</span>
-            </div>
+
+      {/*
+          TIMELINE  vertical top-to-bottom
+           */}
+      <section className="hp-timeline" id="journey">
+        <div className="hp-wrap">
+          <div className="hp-section-header reveal fade-up">
+            <span className="hp-eyebrow hp-eyebrow--light">Your Journey</span>
+            <h2 className="hp-section-title hp-section-title--light">Your Path to Arabic Fluency</h2>
+            <p className="hp-section-sub hp-section-sub--light">
+              Four clear steps from complete beginner to confident speaker.
+            </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          <div className="hp-timeline__track">
+            <div className="hp-timeline__line" />
+
             {[
-              {
-                name: 'Sarah Johnson',
-                role: 'Business Professional',
-                image: '👩‍💼',
-                text: 'Lahja helped me learn business Arabic in 6 months. The AI pronunciation coach is incredibly accurate!'
-              },
-              {
-                name: 'Ahmed Al-Rashid',
-                role: 'University Student',
-                image: '👨‍🎓',
-                text: 'The best Arabic learning platform I\'ve used. Native tutors and smart AI made learning actually fun.'
-              },
-              {
-                name: 'Maria Garcia',
-                role: 'Travel Enthusiast',
-                image: '👩‍✈️',
-                text: 'I can now confidently speak Arabic during my travels. The dialect courses are perfect for real-world use.'
-              }
-            ].map((testimonial, idx) => (
-              <div key={idx} className="bg-gray-50 p-8 rounded-2xl border border-gray-200">
-                <div className="flex items-center mb-4">
-                  {[1,2,3,4,5].map(i => (
-                    <StarIcon key={i} className="w-5 h-5 text-yellow-400 fill-current" />
-                  ))}
+              { n: '01', title: 'Choose Your Dialect', desc: 'Select your preferred Arabic dialect  MSA, Egyptian, Levantine, Gulf, or Moroccan. Every path is unique to you.' },
+              { n: '02', title: 'Get Your Learning Plan', desc: 'Receive a personalised curriculum tailored to your proficiency level, goals, and available time.' },
+              { n: '03', title: 'Learn & Practice Daily', desc: 'Study with interactive lessons, AI pronunciation tools and vocabulary drills at your own pace.' },
+              { n: '04', title: 'Master with Live Tutors', desc: 'Perfect your fluency through live sessions with certified native Arabic tutors. Real conversations, real results.' },
+            ].map((step, i) => (
+              <div
+                key={step.n}
+                className="hp-timeline__item reveal fade-up"
+                style={{ transitionDelay: `${i * 110}ms` }}
+              >
+                <div className="hp-timeline__node">
+                  <span className="hp-timeline__num">{step.n}</span>
                 </div>
-                <p className="text-gray-700 mb-6 italic">"{testimonial.text}"</p>
-                <div className="flex items-center">
-                  <div className="text-4xl mr-3">{testimonial.image}</div>
+                <div className="hp-timeline__card">
+                  <h3 className="hp-timeline__title">{step.title}</h3>
+                  <p className="hp-timeline__desc">{step.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+
+      {/*
+          BRAND SHOWCASE
+           */}
+      <section className="hp-brand">
+        <div className="hp-wrap hp-brand__inner">
+          <div className="hp-brand__img-wrap reveal fade-right">
+            <img src="/brand-2.png" alt="Lahja experience" className="hp-brand__img" />
+          </div>
+          <div className="hp-brand__content reveal fade-up" style={{ transitionDelay: '80ms' }}>
+            <h2 className="hp-brand__title">More Than a Platform —<br />It's an Experience</h2>
+            <p className="hp-brand__text">
+              Lahja was built on a simple belief: language is culture. Every dialect carries centuries of
+              history, poetry, and human connection. We designed Lahja not just as a learning tool, but as
+              a gateway into the Arab world — pairing AI-driven precision with the warmth of real native tutors.
+            </p>
+            <div className="hp-brand__stats">
+              <div className="hp-brand__stat"><strong>50K+</strong><span>Learners</span></div>
+              <div className="hp-brand__stat"><strong>8</strong><span>Dialects</span></div>
+              <div className="hp-brand__stat"><strong>200+</strong><span>Tutors</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+      {/*
+          PRICING
+           */}
+      <section className="hp-pricing" id="pricing">
+        <div className="hp-wrap">
+          <div className="hp-section-header reveal fade-up">
+            <span className="hp-eyebrow hp-eyebrow--light">Pricing</span>
+            <h2 className="hp-section-title hp-section-title--light">Choose Your Learning Path</h2>
+            <p className="hp-section-sub hp-section-sub--light">
+              All plans include live native tutors, AI practice tools, and flexible scheduling.
+            </p>
+          </div>
+
+          <div className="hp-pricing__grid">
+
+            {/* Starter */}
+            <div className="hp-plan reveal fade-up">
+              <p className="hp-plan__name">Starter</p>
+              <div className="hp-plan__price"><span>$109</span><em>/month</em></div>
+              <p className="hp-plan__meta">5 live sessions  1-month access</p>
+              <hr className="hp-plan__divider" />
+              <ul className="hp-plan__features">
+                {['5 live tutor sessions', 'AI practice tools', 'Flexible scheduling', '1-month access'].map((f) => (
+                  <li key={f}><CheckIcon />{f}</li>
+                ))}
+              </ul>
+              <button className="hp-plan__btn" onClick={handleStartLearning}>Get Started</button>
+            </div>
+
+            {/* Growth */}
+            <div className="hp-plan reveal fade-up" style={{ transitionDelay: '80ms' }}>
+              <p className="hp-plan__name">Growth</p>
+              <div className="hp-plan__price"><span>$259</span><em>/month</em></div>
+              <p className="hp-plan__meta">12 live sessions  1-month access</p>
+              <hr className="hp-plan__divider" />
+              <ul className="hp-plan__features">
+                {['12 live tutor sessions', 'AI practice tools', '2 proficiency tests', 'Flexible scheduling', '1-month access'].map((f) => (
+                  <li key={f}><CheckIcon />{f}</li>
+                ))}
+              </ul>
+              <button className="hp-plan__btn" onClick={handleStartLearning}>Get Started</button>
+            </div>
+
+            {/* Pro  featured */}
+            <div className="hp-plan hp-plan--featured reveal fade-up" style={{ transitionDelay: '160ms' }}>
+              <div className="hp-plan__badge">Most Popular</div>
+              <p className="hp-plan__name">Pro</p>
+              <div className="hp-plan__price"><span>$499</span><em>/2 months</em></div>
+              <p className="hp-plan__meta">25 live sessions  2-month access</p>
+              <hr className="hp-plan__divider" />
+              <ul className="hp-plan__features">
+                {['25 live tutor sessions', 'AI practice tools', '3 proficiency tests', '3 courses included', 'Flexible scheduling', '2-month access'].map((f) => (
+                  <li key={f}><CheckIcon light />{f}</li>
+                ))}
+              </ul>
+              <button className="hp-plan__btn hp-plan__btn--white" onClick={handleStartLearning}>Start Learning</button>
+            </div>
+
+            {/* Elite */}
+            <div className="hp-plan reveal fade-up" style={{ transitionDelay: '240ms' }}>
+              <p className="hp-plan__name">Elite</p>
+              <div className="hp-plan__price"><span>$999</span><em>/3 months</em></div>
+              <p className="hp-plan__meta">50 live sessions  3-month access</p>
+              <hr className="hp-plan__divider" />
+              <ul className="hp-plan__features">
+                {['50 live tutor sessions', 'AI practice tools', '5 proficiency tests', 'Full course access', 'Flexible scheduling', '3-month access'].map((f) => (
+                  <li key={f}><CheckIcon />{f}</li>
+                ))}
+              </ul>
+              <button className="hp-plan__btn" onClick={handleStartLearning}>Go Elite</button>
+            </div>
+
+          </div>
+          <p className="hp-pricing__note">All plans include flexible scheduling  Cancel anytime  No hidden fees</p>
+        </div>
+      </section>
+
+
+      {/*
+          TESTIMONIALS
+           */}
+      <section className="hp-testimonials" id="reviews">
+        <div className="hp-wrap">
+          <div className="hp-section-header reveal fade-up">
+            <span className="hp-eyebrow">Testimonials</span>
+            <h2 className="hp-section-title">Trusted by Thousands of Learners</h2>
+            <p className="hp-section-sub">Real results from real people across the world.</p>
+          </div>
+
+          <div className="hp-testimonials__grid">
+            {[
+              { quote: 'Lahja transformed my Arabic learning experience. The AI pronunciation tool is incredible, and my tutor Sarah is amazing. I went from zero to conversational in just 3 months!', name: 'Michael Chen', role: 'Software Engineer', init: 'MC' },
+              { quote: 'As a business consultant working in the Middle East, Lahja gave me the confidence to communicate with clients in their native language. The dialect courses are exceptional!', name: 'Laura Martinez', role: 'Business Consultant', init: 'LM' },
+              { quote: 'The structured curriculum and native tutors make all the difference. I love the flexibility to learn at my own pace. Highly recommend for serious language learners!', name: 'Ahmed Al-Sayed', role: 'Medical Student', init: 'AA' },
+            ].map((t, i) => (
+              <div
+                key={t.name}
+                className="hp-tcard reveal fade-up"
+                style={{ transitionDelay: `${i * 100}ms` }}
+              >
+                <div className="hp-tcard__stars"></div>
+                <p className="hp-tcard__quote">"{t.quote}"</p>
+                <div className="hp-tcard__author">
+                  <div className="hp-tcard__avatar">{t.init}</div>
                   <div>
-                    <div className="font-bold text-gray-900">{testimonial.name}</div>
-                    <div className="text-sm text-gray-600">{testimonial.role}</div>
+                    <strong>{t.name}</strong>
+                    <span>{t.role}</span>
                   </div>
                 </div>
               </div>
@@ -275,26 +340,6 @@ const HomePagePro: React.FC = () => {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-br from-brand-400 to-brand-600">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <TrophyIcon className="w-16 h-16 text-white mx-auto mb-6" />
-          <h2 className="font-display text-4xl font-bold text-white mb-6">
-            Ready to Become an Arabic Pro?
-          </h2>
-          <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto">
-            Join thousands of professionals mastering Arabic with AI-powered lessons and expert native tutors.
-          </p>
-          <Link
-            to="/register"
-            className="inline-flex items-center bg-white text-brand-400 px-10 py-5 rounded-xl font-bold text-lg hover:bg-gray-100 transition shadow-xl transform hover:scale-105"
-          >
-            Get Started for Free
-            <PlayCircleIcon className="w-6 h-6 ml-2" />
-          </Link>
-          <p className="text-white/80 mt-4 text-sm">No credit card required • 7-day free trial</p>
-        </div>
-      </section>
     </div>
   );
 };

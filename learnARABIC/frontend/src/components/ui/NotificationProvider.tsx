@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useCallback } from 'react';
+﻿import React, { createContext, useContext, useState, useCallback } from 'react';
 
 interface Notification {
   id: string;
@@ -91,7 +91,7 @@ const NotificationItem: React.FC<{ notification: Notification; onRemove: (id: st
           {notification.action && (
             <button
               onClick={notification.action.onClick}
-              className="mt-2 text-sm font-medium text-emerald-600 hover:text-emerald-500"
+              className="mt-2 text-sm font-medium text-primary-600 hover:text-primary-500"
             >
               {notification.action.label}
             </button>
@@ -155,3 +155,4 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     </NotificationContext.Provider>
   );
 };
+

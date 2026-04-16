@@ -1,1 +1,0 @@
-# Backup of the original models before implementing backend3 logic

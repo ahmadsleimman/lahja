@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
+﻿import React, { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
 interface TimeSlot {
@@ -49,24 +50,25 @@ interface PurchasedBundle {
 
 const ProfessionalBookingSystem: React.FC = () => {
   const { user, token } = useAuth();
-  
+  const navigate = useNavigate();
+
   // State Management
   const [selectedDate, setSelectedDate] = useState<string>(new Date().toISOString().split('T')[0]);
   const [selectedTutor, setSelectedTutor] = useState<number | null>(null);
   const [selectedTimeSlot, setSelectedTimeSlot] = useState<string | null>(null);
   const [selectedBundle, setSelectedBundle] = useState<number | null>(null);
-  
+
   // Data State
   const [tutors, setTutors] = useState<Tutor[]>([]);
   const [timeSlots, setTimeSlots] = useState<TimeSlot[]>([]);
   const [bundles, setBundles] = useState<SessionBundle[]>([]);
   const [purchasedBundles, setPurchasedBundles] = useState<PurchasedBundle[]>([]);
-  
+
   // UI State
   const [loading, setLoading] = useState(false);
   const [bookingStep, setBookingStep] = useState<'bundle' | 'tutor' | 'time' | 'confirm'>('bundle');
   const [message, setMessage] = useState<string>('');
-  const [notification, setNotification] = useState<{type: 'success' | 'error' | 'info', message: string} | null>(null);
+  const [notification, setNotification] = useState<{ type: 'success' | 'error' | 'info', message: string } | null>(null);
 
   // API Headers
   const getAuthHeaders = () => ({
@@ -146,28 +148,25 @@ const ProfessionalBookingSystem: React.FC = () => {
     }
   }, [selectedTutor, selectedDate, fetchTimeSlots]);
 
-  // Bundle Purchase
-  const handleBundlePurchase = async (bundleId: number) => {
-    setLoading(true);
-    try {
-      const response = await fetch(`http://localhost:8000/api/courses/bundles/${bundleId}/purchase/`, {
-        method: 'POST',
-        headers: getAuthHeaders(),
-        body: JSON.stringify({}),
-      });
-
-      if (response.ok) {
-        await fetchPurchasedBundles();
-        setNotification({ type: 'success', message: 'Bundle purchased successfully!' });
-        setBookingStep('tutor');
-      } else {
-        const error = await response.json();
-        setNotification({ type: 'error', message: error.message || 'Purchase failed' });
-      }
-    } catch (error) {
-      setNotification({ type: 'error', message: 'Network error occurred' });
+  // Bundle Purchase — redirect to checkout
+  const handleBundlePurchase = (bundleId: number) => {
+    const bundleData = bundles.find(b => b.id === bundleId);
+    if (bundleData) {
+      localStorage.setItem('checkout_bundle', JSON.stringify({
+        id: bundleData.id,
+        name: bundleData.name,
+        session_count: bundleData.session_count,
+        price: String(bundleData.price),
+        currency: 'USD',
+        validity_days: bundleData.validity_days,
+        description: bundleData.description,
+      }));
     }
-    setLoading(false);
+    // Preserve selected tutor so checkout can pass it along
+    if (selectedTutor) {
+      localStorage.setItem('selected_teacher_id', String(selectedTutor));
+    }
+    navigate(`/checkout?bundle_id=${bundleId}${selectedTutor ? `&teacher=${selectedTutor}` : ''}`);
   };
 
   // Session Booking
@@ -217,10 +216,10 @@ const ProfessionalBookingSystem: React.FC = () => {
       date.setDate(date.getDate() + i);
       dates.push({
         value: date.toISOString().split('T')[0],
-        label: date.toLocaleDateString('en-US', { 
-          weekday: 'short', 
-          month: 'short', 
-          day: 'numeric' 
+        label: date.toLocaleDateString('en-US', {
+          weekday: 'short',
+          month: 'short',
+          day: 'numeric'
         }),
         isToday: i === 0
       });
@@ -243,21 +242,20 @@ const ProfessionalBookingSystem: React.FC = () => {
   const selectedTutorData = tutors.find(t => t.id === selectedTutor);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-50 via-teal-50 to-cyan-50">
+    <div className="min-h-screen bg-gradient-to-br from-primary-50 via-teal-50 to-cyan-50">
       {/* Notification */}
       {notification && (
-        <div className={`fixed top-4 right-4 z-50 max-w-md p-4 rounded-lg shadow-lg ${
-          notification.type === 'success' ? 'bg-green-500 text-white' :
-          notification.type === 'error' ? 'bg-red-500 text-white' :
-          'bg-blue-500 text-white'
-        }`}>
+        <div className={`fixed top-4 right-4 z-50 max-w-md p-4 rounded-lg shadow-lg ${notification.type === 'success' ? 'bg-green-500 text-white' :
+            notification.type === 'error' ? 'bg-red-500 text-white' :
+              'bg-blue-500 text-white'
+          }`}>
           <div className="flex items-center justify-between">
             <span>{notification.message}</span>
-            <button 
+            <button
               onClick={() => setNotification(null)}
               className="ml-4 text-white hover:text-gray-200"
             >
-              ×
+              Ã—
             </button>
           </div>
         </div>
@@ -279,21 +277,19 @@ const ProfessionalBookingSystem: React.FC = () => {
           <div className="flex items-center justify-between">
             {['bundle', 'tutor', 'time', 'confirm'].map((step, index) => (
               <div key={step} className="flex items-center">
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold ${
-                  bookingStep === step ? 'bg-emerald-600' : 
-                  ['bundle', 'tutor', 'time', 'confirm'].indexOf(bookingStep) > index ? 'bg-emerald-400' : 'bg-gray-300'
-                }`}>
+                <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold ${bookingStep === step ? 'bg-primary-600' :
+                    ['bundle', 'tutor', 'time', 'confirm'].indexOf(bookingStep) > index ? 'bg-primary-400' : 'bg-gray-300'
+                  }`}>
                   {index + 1}
                 </div>
-                <span className={`ml-2 font-medium ${bookingStep === step ? 'text-emerald-600' : 'text-gray-500'}`}>
-                  {step === 'bundle' ? 'Choose Package' : 
-                   step === 'tutor' ? 'Select Tutor' : 
-                   step === 'time' ? 'Pick Time' : 'Confirm'}
+                <span className={`ml-2 font-medium ${bookingStep === step ? 'text-primary-600' : 'text-gray-500'}`}>
+                  {step === 'bundle' ? 'Choose Package' :
+                    step === 'tutor' ? 'Select Tutor' :
+                      step === 'time' ? 'Pick Time' : 'Confirm'}
                 </span>
                 {index < 3 && (
-                  <div className={`w-24 h-1 mx-4 ${
-                    ['bundle', 'tutor', 'time', 'confirm'].indexOf(bookingStep) > index ? 'bg-emerald-400' : 'bg-gray-300'
-                  }`} />
+                  <div className={`w-24 h-1 mx-4 ${['bundle', 'tutor', 'time', 'confirm'].indexOf(bookingStep) > index ? 'bg-primary-400' : 'bg-gray-300'
+                    }`} />
                 )}
               </div>
             ))}
@@ -310,11 +306,10 @@ const ProfessionalBookingSystem: React.FC = () => {
                   <h3 className="text-2xl font-bold text-gray-800 mb-6">Your Active Bundles</h3>
                   <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
                     {activeBundles.map(bundle => (
-                      <div 
+                      <div
                         key={bundle.id}
-                        className={`bg-white rounded-xl p-6 shadow-lg border-2 cursor-pointer transition-all ${
-                          selectedBundle === bundle.id ? 'border-emerald-500 ring-2 ring-emerald-200' : 'border-gray-200 hover:border-emerald-300'
-                        }`}
+                        className={`bg-white rounded-xl p-6 shadow-lg border-2 cursor-pointer transition-all ${selectedBundle === bundle.id ? 'border-primary-500 ring-2 ring-primary-200' : 'border-gray-200 hover:border-primary-300'
+                          }`}
                         onClick={() => setSelectedBundle(bundle.id)}
                       >
                         <div className="flex justify-between items-start mb-4">
@@ -327,7 +322,7 @@ const ProfessionalBookingSystem: React.FC = () => {
                         <div className="space-y-2 text-sm">
                           <div className="flex justify-between">
                             <span>Sessions Remaining:</span>
-                            <span className="font-bold text-emerald-600">{bundle.sessions_remaining}</span>
+                            <span className="font-bold text-primary-600">{bundle.sessions_remaining}</span>
                           </div>
                           <div className="flex justify-between">
                             <span>Expires:</span>
@@ -335,12 +330,12 @@ const ProfessionalBookingSystem: React.FC = () => {
                           </div>
                         </div>
                         {selectedBundle === bundle.id && (
-                          <button 
+                          <button
                             onClick={(e) => {
                               e.stopPropagation();
                               setBookingStep('tutor');
                             }}
-                            className="w-full mt-4 bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-lg transition-colors"
+                            className="w-full mt-4 bg-primary-600 hover:bg-primary-700 text-white py-2 rounded-lg transition-colors"
                           >
                             Use This Bundle
                           </button>
@@ -356,13 +351,13 @@ const ProfessionalBookingSystem: React.FC = () => {
                 <h3 className="text-2xl font-bold text-gray-800 mb-6">Purchase New Bundle</h3>
                 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {bundles.filter(bundle => bundle.is_active).map(bundle => (
-                    <div key={bundle.id} className="bg-white rounded-xl p-6 shadow-lg border border-gray-200 hover:border-emerald-300 transition-all">
+                    <div key={bundle.id} className="bg-white rounded-xl p-6 shadow-lg border border-gray-200 hover:border-primary-300 transition-all">
                       <div className="text-center mb-6">
                         <h4 className="text-2xl font-bold text-gray-800 mb-2">{bundle.name}</h4>
-                        <div className="text-4xl font-bold text-emerald-600 mb-2">${bundle.price}</div>
+                        <div className="text-4xl font-bold text-primary-600 mb-2">${bundle.price}</div>
                         <p className="text-gray-600">{bundle.description}</p>
                       </div>
-                      
+
                       <div className="space-y-3 mb-6">
                         <div className="flex justify-between">
                           <span className="text-gray-600">Sessions:</span>
@@ -373,13 +368,12 @@ const ProfessionalBookingSystem: React.FC = () => {
                           <span className="font-bold">{bundle.validity_days} days</span>
                         </div>
                       </div>
-                      
-                      <button 
+
+                      <button
                         onClick={() => handleBundlePurchase(bundle.id)}
-                        disabled={loading}
-                        className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-400 text-white py-3 rounded-lg font-medium transition-colors"
+                        className="w-full bg-primary-600 hover:bg-primary-700 text-white py-3 rounded-lg font-medium transition-colors"
                       >
-                        {loading ? 'Processing...' : 'Purchase Bundle'}
+                        Buy &amp; Continue →
                       </button>
                     </div>
                   ))}
@@ -393,38 +387,37 @@ const ProfessionalBookingSystem: React.FC = () => {
             <div>
               <div className="flex items-center justify-between mb-8">
                 <h3 className="text-2xl font-bold text-gray-800">Choose Your Tutor</h3>
-                <button 
+                <button
                   onClick={() => setBookingStep('bundle')}
-                  className="text-emerald-600 hover:text-emerald-700 font-medium"
+                  className="text-primary-600 hover:text-primary-700 font-medium"
                 >
-                  ← Back to Bundles
+                  â† Back to Bundles
                 </button>
               </div>
-              
+
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
                 {tutors.map(tutor => (
-                  <div 
+                  <div
                     key={tutor.id}
-                    className={`bg-white rounded-xl p-6 shadow-lg border-2 cursor-pointer transition-all ${
-                      selectedTutor === tutor.id ? 'border-emerald-500 ring-2 ring-emerald-200' : 'border-gray-200 hover:border-emerald-300'
-                    }`}
+                    className={`bg-white rounded-xl p-6 shadow-lg border-2 cursor-pointer transition-all ${selectedTutor === tutor.id ? 'border-primary-500 ring-2 ring-primary-200' : 'border-gray-200 hover:border-primary-300'
+                      }`}
                     onClick={() => setSelectedTutor(tutor.id)}
                   >
                     <div className="text-center mb-4">
-                      <div className="w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <span className="text-2xl font-bold text-emerald-600">
+                      <div className="w-20 h-20 bg-primary-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <span className="text-2xl font-bold text-primary-600">
                           {tutor.full_name.charAt(0)}
                         </span>
                       </div>
                       <h4 className="text-xl font-bold text-gray-800">{tutor.full_name}</h4>
                       <p className="text-gray-600">{tutor.experience_years}+ years experience</p>
                     </div>
-                    
+
                     <div className="space-y-2 mb-4">
                       <div className="flex items-center justify-between">
                         <span className="text-gray-600">Rating:</span>
                         <div className="flex items-center">
-                          <span className="text-yellow-400">★★★★★</span>
+                          <span className="text-yellow-400">â˜…â˜…â˜…â˜…â˜…</span>
                           <span className="ml-1 text-sm text-gray-600">({tutor.total_sessions})</span>
                         </div>
                       </div>
@@ -433,27 +426,27 @@ const ProfessionalBookingSystem: React.FC = () => {
                         <span className="font-bold">${tutor.hourly_rate}/hr</span>
                       </div>
                     </div>
-                    
+
                     {tutor.specialties && tutor.specialties.length > 0 && (
                       <div className="mb-4">
                         <p className="text-sm text-gray-600 mb-2">Specialties:</p>
                         <div className="flex flex-wrap gap-1">
                           {tutor.specialties.slice(0, 3).map((specialty, idx) => (
-                            <span key={idx} className="bg-emerald-100 text-emerald-600 px-2 py-1 rounded text-xs">
+                            <span key={idx} className="bg-primary-100 text-primary-600 px-2 py-1 rounded text-xs">
                               {specialty}
                             </span>
                           ))}
                         </div>
                       </div>
                     )}
-                    
+
                     {selectedTutor === tutor.id && (
-                      <button 
+                      <button
                         onClick={(e) => {
                           e.stopPropagation();
                           setBookingStep('time');
                         }}
-                        className="w-full mt-4 bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-lg transition-colors"
+                        className="w-full mt-4 bg-primary-600 hover:bg-primary-700 text-white py-2 rounded-lg transition-colors"
                       >
                         Select This Tutor
                       </button>
@@ -472,11 +465,11 @@ const ProfessionalBookingSystem: React.FC = () => {
                   <h3 className="text-2xl font-bold text-gray-800">Select Date & Time</h3>
                   <p className="text-gray-600">Booking with {selectedTutorData?.full_name}</p>
                 </div>
-                <button 
+                <button
                   onClick={() => setBookingStep('tutor')}
-                  className="text-emerald-600 hover:text-emerald-700 font-medium"
+                  className="text-primary-600 hover:text-primary-700 font-medium"
                 >
-                  ← Back to Tutors
+                  â† Back to Tutors
                 </button>
               </div>
 
@@ -488,14 +481,13 @@ const ProfessionalBookingSystem: React.FC = () => {
                     <button
                       key={date.value}
                       onClick={() => setSelectedDate(date.value)}
-                      className={`p-3 rounded-lg text-center transition-all ${
-                        selectedDate === date.value 
-                          ? 'bg-emerald-600 text-white' 
-                          : 'bg-gray-100 hover:bg-emerald-100 text-gray-700'
-                      } ${date.isToday ? 'ring-2 ring-emerald-300' : ''}`}
+                      className={`p-3 rounded-lg text-center transition-all ${selectedDate === date.value
+                          ? 'bg-primary-600 text-white'
+                          : 'bg-gray-100 hover:bg-primary-100 text-gray-700'
+                        } ${date.isToday ? 'ring-2 ring-primary-300' : ''}`}
                     >
                       <div className="text-sm font-medium">{date.label}</div>
-                      {date.isToday && <div className="text-xs text-emerald-200">Today</div>}
+                      {date.isToday && <div className="text-xs text-primary-200">Today</div>}
                     </button>
                   ))}
                 </div>
@@ -511,13 +503,12 @@ const ProfessionalBookingSystem: React.FC = () => {
                         key={slot.id}
                         onClick={() => setSelectedTimeSlot(slot.id)}
                         disabled={!slot.available}
-                        className={`p-3 rounded-lg text-center transition-all ${
-                          selectedTimeSlot === slot.id 
-                            ? 'bg-emerald-600 text-white' 
-                            : slot.available 
-                              ? 'bg-gray-100 hover:bg-emerald-100 text-gray-700' 
+                        className={`p-3 rounded-lg text-center transition-all ${selectedTimeSlot === slot.id
+                            ? 'bg-primary-600 text-white'
+                            : slot.available
+                              ? 'bg-gray-100 hover:bg-primary-100 text-gray-700'
                               : 'bg-gray-200 text-gray-400 cursor-not-allowed'
-                        }`}
+                          }`}
                       >
                         <div className="text-sm font-medium">{slot.start_time}</div>
                       </button>
@@ -537,17 +528,17 @@ const ProfessionalBookingSystem: React.FC = () => {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder="Tell your tutor about your learning goals, current level, or any specific topics you'd like to focus on..."
-                  className="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 resize-none"
+                  className="w-full p-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 resize-none"
                   rows={4}
                 />
               </div>
 
               {/* Action Buttons */}
               <div className="flex justify-between">
-                <button 
+                <button
                   onClick={() => setBookingStep('confirm')}
                   disabled={!selectedTimeSlot}
-                  className="bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-400 text-white px-8 py-3 rounded-lg font-medium transition-colors"
+                  className="bg-primary-600 hover:bg-primary-700 disabled:bg-gray-400 text-white px-8 py-3 rounded-lg font-medium transition-colors"
                 >
                   Review Booking
                 </button>
@@ -560,11 +551,11 @@ const ProfessionalBookingSystem: React.FC = () => {
             <div>
               <div className="flex items-center justify-between mb-8">
                 <h3 className="text-2xl font-bold text-gray-800">Confirm Your Booking</h3>
-                <button 
+                <button
                   onClick={() => setBookingStep('time')}
-                  className="text-emerald-600 hover:text-emerald-700 font-medium"
+                  className="text-primary-600 hover:text-primary-700 font-medium"
                 >
-                  ← Back to Time Selection
+                  â† Back to Time Selection
                 </button>
               </div>
 
@@ -603,11 +594,11 @@ const ProfessionalBookingSystem: React.FC = () => {
                   <div>
                     <h4 className="text-lg font-bold text-gray-800 mb-4">Using Bundle</h4>
                     {selectedBundle && (
-                      <div className="bg-emerald-50 p-4 rounded-lg">
-                        <div className="text-emerald-800 font-medium mb-2">
+                      <div className="bg-primary-50 p-4 rounded-lg">
+                        <div className="text-primary-800 font-medium mb-2">
                           {activeBundles.find(b => b.id === selectedBundle)?.bundle.name}
                         </div>
-                        <div className="text-sm text-emerald-600">
+                        <div className="text-sm text-primary-600">
                           Sessions remaining after booking: {
                             (activeBundles.find(b => b.id === selectedBundle)?.sessions_remaining || 0) - 1
                           }
@@ -625,10 +616,10 @@ const ProfessionalBookingSystem: React.FC = () => {
                 )}
 
                 <div className="mt-8 pt-6 border-t">
-                  <button 
+                  <button
                     onClick={handleBookSession}
                     disabled={loading}
-                    className="w-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-400 text-white py-4 rounded-lg font-medium text-lg transition-colors"
+                    className="w-full bg-primary-600 hover:bg-primary-700 disabled:bg-gray-400 text-white py-4 rounded-lg font-medium text-lg transition-colors"
                   >
                     {loading ? 'Sending Request...' : 'Confirm Booking Request'}
                   </button>
@@ -646,3 +637,4 @@ const ProfessionalBookingSystem: React.FC = () => {
 };
 
 export default ProfessionalBookingSystem;
+

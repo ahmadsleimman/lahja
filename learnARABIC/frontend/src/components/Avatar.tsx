@@ -51,7 +51,7 @@ const Avatar: React.FC<AvatarProps> = ({
     none: '',
     thin: 'ring-2 ring-white shadow-sm',
     thick: 'ring-4 ring-white shadow-md',
-    glow: 'ring-2 ring-teal-300 shadow-lg shadow-teal-200/50'
+    glow: 'ring-2 ring-gray-300 shadow-lg'
   };
 
   // Shape configurations
@@ -74,11 +74,11 @@ const Avatar: React.FC<AvatarProps> = ({
   // Generate initials from user data
   const getInitials = (): string => {
     if (!user) return 'U';
-    
+
     if (user.first_name && user.last_name) {
       return (user.first_name.charAt(0) + user.last_name.charAt(0)).toUpperCase();
     }
-    
+
     if (user.full_name) {
       const names = user.full_name.trim().split(' ');
       if (names.length >= 2) {
@@ -86,52 +86,52 @@ const Avatar: React.FC<AvatarProps> = ({
       }
       return names[0].charAt(0).toUpperCase();
     }
-    
+
     if (user.first_name) {
       return user.first_name.charAt(0).toUpperCase();
     }
-    
+
     if (user.email) {
       return user.email.charAt(0).toUpperCase();
     }
-    
+
     return 'U';
   };
 
   // Generate display name for tooltip
   const getDisplayName = (): string => {
     if (!user) return 'User';
-    
+
     if (user.first_name && user.last_name) {
       return `${user.first_name} ${user.last_name}`;
     }
-    
+
     if (user.full_name) {
       return user.full_name;
     }
-    
+
     if (user.first_name) {
       return user.first_name;
     }
-    
+
     return user.email || 'User';
   };
 
   // Generate gradient color based on user data
   const getGradientClass = (): string => {
     if (!user) return 'from-gray-400 to-gray-500';
-    
+
     const colors = [
-      'from-teal-400 to-blue-500',
-      'from-purple-400 to-pink-500',
-      'from-emerald-400 to-teal-500',
-      'from-orange-400 to-red-500',
-      'from-blue-400 to-indigo-500',
-      'from-green-400 to-emerald-500',
-      'from-pink-400 to-rose-500',
-      'from-indigo-400 to-purple-500'
+      'from-gray-600 to-gray-700',
+      'from-gray-700 to-gray-800',
+      'from-gray-500 to-gray-600',
+      'from-gray-800 to-gray-900',
+      'from-gray-600 to-gray-800',
+      'from-gray-500 to-gray-700',
+      'from-gray-700 to-gray-900',
+      'from-gray-600 to-gray-700'
     ];
-    
+
     const initials = getInitials();
     const charCode = initials.charCodeAt(0) + (initials.charCodeAt(1) || 0);
     return colors[charCode % colors.length];
@@ -157,29 +157,29 @@ const Avatar: React.FC<AvatarProps> = ({
   const avatarContent = (
     <div className={`relative group ${clickable ? 'cursor-pointer' : ''}`}>
       <div className={`
-        ${sizeClasses[size]} 
+        ${sizeClasses[size]}
         ${shapeClasses[shape]}
         ${borderClasses[border]}
-        overflow-hidden 
+        overflow-hidden
         flex items-center justify-center
         transition-all duration-200
-        ${clickable ? 'hover:ring-teal-200 hover:shadow-lg transform hover:scale-105' : ''}
+        ${clickable ? 'hover:ring-gray-200 hover:shadow-lg transform hover:scale-105' : ''}
         ${className}
       `}>
         {renderAvatarContent()}
       </div>
-      
+
       {/* Online Status Indicator */}
       {showOnlineStatus && (
         <div className={`
-          absolute -bottom-0.5 -right-0.5 
-          ${statusSizes[size]} 
-          ${shapeClasses[shape]} 
+          absolute -bottom-0.5 -right-0.5
+          ${statusSizes[size]}
+          ${shapeClasses[shape]}
           border-2 border-white
           ${isOnline ? 'bg-green-400' : 'bg-gray-400'}
         `} />
       )}
-      
+
       {/* Tooltip */}
       {showTooltip && (
         <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-900 rounded opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-10 pointer-events-none">
@@ -192,8 +192,8 @@ const Avatar: React.FC<AvatarProps> = ({
   // Wrap with link if clickable
   if (clickable) {
     return (
-      <Link 
-        to={linkTo} 
+      <Link
+        to={linkTo}
         className="inline-block transition-transform duration-200 hover:scale-105"
         title={`View ${getDisplayName()}'s Profile`}
       >

@@ -2,6 +2,7 @@ import { ClockIcon, StarIcon, UserGroupIcon } from '@heroicons/react/24/solid';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Avatar from '../components/Avatar';
+import PageLoader from '../components/ui/PageLoader';
 
 interface Tutor {
   id: number;
@@ -18,8 +19,8 @@ interface Tutor {
   rating: number;
   total_students: number;
   total_sessions: number;
-  years_experience: number;
-  dialects: string[];
+  experience_years: number;  // lahja API uses experience_years
+  dialects: Array<{ id: number; name: string }> | string[];  // lahja returns objects
   video_intro_url?: string;
 }
 
@@ -56,9 +57,10 @@ const TutorSelectionPage: React.FC = () => {
         return;
       }
 
-      // Fetch tutors teaching this dialect
+      // Fetch tutors teaching this dialect from lahja API
+      const dialectParam = preferredDialect ? `?dialect=${preferredDialect}` : '';
       const tutorsResponse = await fetch(
-        `/api/tutoring/tutors/?dialect=${preferredDialect}&limit=3`,
+        `http://localhost:8000/api/lahja/teachers/${dialectParam}`,
         {
           headers: {
             'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
@@ -68,7 +70,8 @@ const TutorSelectionPage: React.FC = () => {
 
       if (tutorsResponse.ok) {
         const tutorsData = await tutorsResponse.json();
-        setTutors(tutorsData.data || tutorsData.results || []);
+        const results = tutorsData.results || tutorsData || [];
+        setTutors(results.slice(0, 3));
       } else {
         setError('No tutors available for your selected dialect');
       }
@@ -87,14 +90,7 @@ const TutorSelectionPage: React.FC = () => {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-500 mx-auto mb-4"></div>
-          <p className="text-gray-600">Finding the best tutors for you...</p>
-        </div>
-      </div>
-    );
+    return <PageLoader variant="tutors" message="Finding the best tutors for you..." />;
   }
 
   if (error) {
@@ -116,7 +112,7 @@ const TutorSelectionPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-brand-50 via-white to-sand-50 py-12">
+    <div className="min-h-screen py-12" style={{ backgroundColor: '#F8F5F0' }}>
       <div className="max-w-7xl mx-auto px-4">
         {/* Header */}
         <div className="text-center mb-12">
@@ -150,7 +146,7 @@ const TutorSelectionPage: React.FC = () => {
             {tutors.map((tutor) => (
               <div
                 key={tutor.id}
-                className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden hover:shadow-xl transition-all"
+                className="bg-white rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all" style={{ borderColor: '#E5E0D8', borderWidth: '1px', borderStyle: 'solid' }}
               >
                 {/* Tutor Header */}
                 <div className="p-6 bg-gradient-to-br from-brand-50 to-white">
@@ -185,19 +181,19 @@ const TutorSelectionPage: React.FC = () => {
 
                   {/* Stats */}
                   <div className="grid grid-cols-2 gap-3 mb-4">
-                    <div className="bg-gray-50 rounded-lg p-3">
+                    <div className="rounded-lg p-3" style={{ backgroundColor: '#F8F5F0' }}>
                       <div className="flex items-center gap-2 text-gray-600 text-xs mb-1">
                         <UserGroupIcon className="w-4 h-4" />
                         <span>Students</span>
                       </div>
                       <div className="font-bold text-gray-900">{tutor.total_students || 0}</div>
                     </div>
-                    <div className="bg-gray-50 rounded-lg p-3">
+                    <div className="rounded-lg p-3" style={{ backgroundColor: '#F8F5F0' }}>
                       <div className="flex items-center gap-2 text-gray-600 text-xs mb-1">
                         <ClockIcon className="w-4 h-4" />
                         <span>Experience</span>
                       </div>
-                      <div className="font-bold text-gray-900">{tutor.years_experience || 3}+ years</div>
+                      <div className="font-bold text-gray-900">{tutor.experience_years || 3}+ years</div>
                     </div>
                   </div>
 
@@ -205,12 +201,12 @@ const TutorSelectionPage: React.FC = () => {
                   <div className="mb-4">
                     <div className="text-xs font-semibold text-gray-600 mb-2">Teaches:</div>
                     <div className="flex flex-wrap gap-2">
-                      {(tutor.dialects || tutor.specializations || []).slice(0, 3).map((dialect, idx) => (
+                      {(tutor.dialects || []).slice(0, 3).map((dialect, idx) => (
                         <span
                           key={idx}
                           className="bg-brand-100 text-brand-700 px-2 py-1 rounded-full text-xs font-medium"
                         >
-                          {dialect}
+                          {typeof dialect === 'object' ? dialect.name : dialect}
                         </span>
                       ))}
                     </div>

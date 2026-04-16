@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { useInView } from '../../hooks/useAnimations';
 
 interface AnimatedSectionProps {
@@ -119,7 +119,7 @@ interface GradientTextProps {
 export const GradientText: React.FC<GradientTextProps> = ({
   children,
   className = '',
-  colors = ['from-emerald-600', 'via-teal-600', 'to-cyan-600']
+  colors = ['from-primary-600', 'via-teal-600', 'to-cyan-600']
 }) => {
   return (
     <span className={`bg-gradient-to-r ${colors.join(' ')} bg-clip-text text-transparent animate-gradient ${className}`}>
@@ -180,3 +180,4 @@ export const Typewriter: React.FC<TypewriterProps> = ({
 };
 
 export default AnimatedSection;
+

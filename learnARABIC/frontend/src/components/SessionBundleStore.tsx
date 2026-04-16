@@ -1,14 +1,14 @@
-import React, { useState, useEffect } from 'react';
-import {
-  CreditCardIcon,
-  ClockIcon,
-  CheckCircleIcon,
-  UserGroupIcon,
+﻿import {
+  ArrowRightIcon,
   ChatBubbleLeftRightIcon,
-  SparklesIcon,
+  CheckCircleIcon,
+  ClockIcon,
+  CreditCardIcon,
   GiftIcon,
-  ArrowRightIcon
+  SparklesIcon,
+  UserGroupIcon
 } from '@heroicons/react/24/outline';
+import React, { useEffect, useState } from 'react';
 
 interface SessionBundle {
   id: number;
@@ -45,7 +45,7 @@ const SessionBundleStore: React.FC<SessionBundleStoreProps> = ({
     try {
       const response = await fetch('/api/subscriptions/session-bundles/', {
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
         }
       });
       const data = await response.json();
@@ -63,7 +63,7 @@ const SessionBundleStore: React.FC<SessionBundleStoreProps> = ({
       const response = await fetch('/api/subscriptions/session-bundles/purchase/', {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
@@ -71,7 +71,7 @@ const SessionBundleStore: React.FC<SessionBundleStoreProps> = ({
           payment_method: 'stripe'
         })
       });
-      
+
       if (response.ok) {
         const data = await response.json();
         alert(`Successfully purchased ${data.bundle.bundle.name}!`);
@@ -132,7 +132,7 @@ const SessionBundleStore: React.FC<SessionBundleStoreProps> = ({
       case 'single':
         return 'text-blue-600 bg-blue-50 border-blue-200';
       case 'small':
-        return 'text-emerald-600 bg-emerald-50 border-emerald-200';
+        return 'text-primary-600 bg-primary-50 border-primary-200';
       case 'medium':
         return 'text-purple-600 bg-purple-50 border-purple-200';
       case 'large':
@@ -151,7 +151,7 @@ const SessionBundleStore: React.FC<SessionBundleStoreProps> = ({
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-emerald-600"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
       </div>
     );
   }
@@ -167,27 +167,25 @@ const SessionBundleStore: React.FC<SessionBundleStoreProps> = ({
         </div>
       )}
 
-      <div className={`grid gap-6 ${
-        compactMode 
-          ? 'grid-cols-1 sm:grid-cols-2' 
+      <div className={`grid gap-6 ${compactMode
+          ? 'grid-cols-1 sm:grid-cols-2'
           : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
-      }`}>
+        }`}>
         {sessionBundles.map((bundle) => {
           const isPopular = getPopularBadge(bundle.bundle_type);
           const colorClasses = getBundleColor(bundle.bundle_type);
-          
+
           return (
-            <div 
-              key={bundle.id} 
-              className={`relative border-2 rounded-2xl p-6 transition-all duration-300 hover:shadow-lg ${
-                isPopular 
-                  ? 'border-emerald-300 shadow-md transform hover:scale-105' 
+            <div
+              key={bundle.id}
+              className={`relative border-2 rounded-2xl p-6 transition-all duration-300 hover:shadow-lg ${isPopular
+                  ? 'border-primary-300 shadow-md transform hover:scale-105'
                   : 'border-gray-200 hover:border-gray-300'
-              }`}
+                }`}
             >
               {isPopular && (
                 <div className="absolute -top-3 left-1/2 transform -translate-x-1/2">
-                  <span className="bg-emerald-500 text-white px-3 py-1 rounded-full text-sm font-medium">
+                  <span className="bg-primary-500 text-white px-3 py-1 rounded-full text-sm font-medium">
                     Most Popular
                   </span>
                 </div>
@@ -197,21 +195,21 @@ const SessionBundleStore: React.FC<SessionBundleStoreProps> = ({
                 <div className={`inline-flex items-center justify-center w-16 h-16 rounded-full mb-4 ${colorClasses}`}>
                   {getBundleIcon(bundle.bundle_type)}
                 </div>
-                
+
                 <h3 className="text-xl font-bold text-gray-900 mb-2">{bundle.name}</h3>
-                
+
                 <div className="mb-2">
                   <span className="text-3xl font-bold text-gray-900">${bundle.price}</span>
                   <span className="text-gray-500 ml-1">USD</span>
                 </div>
-                
-                <div className="text-sm text-emerald-600 font-medium">
+
+                <div className="text-sm text-primary-600 font-medium">
                   ${bundle.price_per_session.toFixed(2)} per session
                 </div>
-                
+
                 {bundle.session_count > 1 && (
                   <div className="text-xs text-gray-500 mt-1">
-                    Save ${((bundle.session_count * (sessionBundles.find(b => b.bundle_type === 'single')?.price || 0)) - bundle.price).toFixed(2)} 
+                    Save ${((bundle.session_count * (sessionBundles.find(b => b.bundle_type === 'single')?.price || 0)) - bundle.price).toFixed(2)}
                     vs individual sessions
                   </div>
                 )}
@@ -220,7 +218,7 @@ const SessionBundleStore: React.FC<SessionBundleStoreProps> = ({
               <div className="space-y-3 mb-6">
                 {getBundleFeatures(bundle).map((feature, index) => (
                   <div key={index} className="flex items-center space-x-3">
-                    <CheckCircleIcon className="w-5 h-5 text-emerald-500 flex-shrink-0" />
+                    <CheckCircleIcon className="w-5 h-5 text-primary-500 flex-shrink-0" />
                     <span className="text-sm text-gray-700">{feature}</span>
                   </div>
                 ))}
@@ -235,11 +233,10 @@ const SessionBundleStore: React.FC<SessionBundleStoreProps> = ({
               <button
                 onClick={() => purchaseBundle(bundle.id)}
                 disabled={purchasing === bundle.id}
-                className={`w-full py-3 px-4 rounded-xl font-medium transition-all duration-200 ${
-                  isPopular
-                    ? 'bg-emerald-600 text-white hover:bg-emerald-700 shadow-md hover:shadow-lg'
+                className={`w-full py-3 px-4 rounded-xl font-medium transition-all duration-200 ${isPopular
+                    ? 'bg-primary-600 text-white hover:bg-primary-700 shadow-md hover:shadow-lg'
                     : 'bg-gray-900 text-white hover:bg-gray-800'
-                } disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2`}
+                  } disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center space-x-2`}
               >
                 {purchasing === bundle.id ? (
                   <>
@@ -259,42 +256,42 @@ const SessionBundleStore: React.FC<SessionBundleStoreProps> = ({
       </div>
 
       {!compactMode && (
-        <div className="mt-8 bg-gradient-to-r from-emerald-50 to-blue-50 rounded-2xl p-6">
+        <div className="mt-8 bg-gradient-to-r from-primary-50 to-blue-50 rounded-2xl p-6">
           <div className="text-center">
             <div className="flex justify-center mb-4">
-              <div className="bg-emerald-100 p-3 rounded-full">
-                <ClockIcon className="w-8 h-8 text-emerald-600" />
+              <div className="bg-primary-100 p-3 rounded-full">
+                <ClockIcon className="w-8 h-8 text-primary-600" />
               </div>
             </div>
-            
+
             <h3 className="text-lg font-semibold text-gray-900 mb-2">
               Flexible Session Scheduling
             </h3>
             <p className="text-gray-600 max-w-2xl mx-auto">
-              Use your session credits anytime within the validity period. 
+              Use your session credits anytime within the validity period.
               Book sessions with any tutor, choose your preferred time, and focus on the topics you want to learn.
             </p>
-            
+
             <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4 max-w-3xl mx-auto">
               <div className="text-center">
                 <div className="bg-white rounded-lg p-4">
-                  <UserGroupIcon className="w-6 h-6 text-emerald-600 mx-auto mb-2" />
+                  <UserGroupIcon className="w-6 h-6 text-primary-600 mx-auto mb-2" />
                   <div className="text-sm font-medium text-gray-900">Choose Any Tutor</div>
                   <div className="text-xs text-gray-500">Expert native speakers</div>
                 </div>
               </div>
-              
+
               <div className="text-center">
                 <div className="bg-white rounded-lg p-4">
-                  <ChatBubbleLeftRightIcon className="w-6 h-6 text-emerald-600 mx-auto mb-2" />
+                  <ChatBubbleLeftRightIcon className="w-6 h-6 text-primary-600 mx-auto mb-2" />
                   <div className="text-sm font-medium text-gray-900">All Session Types</div>
                   <div className="text-xs text-gray-500">Conversation, grammar, business</div>
                 </div>
               </div>
-              
+
               <div className="text-center">
                 <div className="bg-white rounded-lg p-4">
-                  <ClockIcon className="w-6 h-6 text-emerald-600 mx-auto mb-2" />
+                  <ClockIcon className="w-6 h-6 text-primary-600 mx-auto mb-2" />
                   <div className="text-sm font-medium text-gray-900">Flexible Timing</div>
                   <div className="text-xs text-gray-500">Book when convenient</div>
                 </div>
@@ -308,3 +305,4 @@ const SessionBundleStore: React.FC<SessionBundleStoreProps> = ({
 };
 
 export default SessionBundleStore;
+

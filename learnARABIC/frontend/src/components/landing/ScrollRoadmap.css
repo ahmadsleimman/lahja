@@ -1,0 +1,58 @@
+/* ================================================================
+   ScrollRoadmap — fixed left-rail scroll progress indicator
+================================================================ */
+
+/* Fixed rail: always visible on the left, full viewport height */
+.sr-rail {
+  display: none;
+}
+
+/* SVG fills the rail */
+.sr-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ── Lead dot ──────────────────────────────────────────────── */
+.sr-dot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  transition: opacity 0.3s ease;
+}
+
+.sr-dot__glow {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(0,109,119,0.5) 0%, transparent 70%);
+  transform: translate(-50%, -50%);
+  animation: sr-pulse 1.8s ease-in-out infinite;
+}
+
+.sr-dot__core {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #006D77;
+  box-shadow: 0 0 10px rgba(0,109,119,0.9), 0 0 20px rgba(0,109,119,0.4);
+  transform: translate(-50%, -50%);
+}
+
+@keyframes sr-pulse {
+  0%,100% { transform: translate(-50%,-50%) scale(1);   opacity: 0.8; }
+  50%      { transform: translate(-50%,-50%) scale(2.2); opacity: 0.15; }
+}
+
+/* Hide on narrow screens where there's no side space */
+@media (max-width: 860px) {
+  .sr-rail { display: none; }
+}
+

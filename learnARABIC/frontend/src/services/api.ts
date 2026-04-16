@@ -1,5 +1,4 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
-import { API_ENDPOINTS } from '../config/apiEndpoints';
 
 // Define a service using a base URL and expected endpoints
 export const api = createApi({
@@ -32,7 +31,7 @@ export const api = createApi({
         body: userData,
       }),
     }),
-    
+
     // Courses endpoints
     getCourses: builder.query<any[], { level?: string; course_type?: string; search?: string }>({
       query: (params = {}) => {
@@ -54,7 +53,7 @@ export const api = createApi({
       query: (id) => `courses/courses/${id}/`,
       providesTags: ['Course'],
     }),
-    
+
     // Bookings endpoints
     getBookings: builder.query<any[], void>({
       query: () => 'courses/bookings/',
@@ -68,7 +67,7 @@ export const api = createApi({
       }),
       invalidatesTags: ['Booking'],
     }),
-    
+
     // Sessions endpoints
     getSessions: builder.query<any[], void>({
       query: () => 'courses/sessions/',
@@ -78,7 +77,7 @@ export const api = createApi({
       query: (id) => `courses/sessions/${id}/`,
       providesTags: ['Session'],
     }),
-    
+
     // Placement Tests endpoints
     getPlacementTests: builder.query<any[], void>({
       query: () => 'courses/placement-tests/',
@@ -92,7 +91,7 @@ export const api = createApi({
       }),
       invalidatesTags: ['PlacementTest'],
     }),
-    
+
     // Bundles endpoints
     getBundles: builder.query<any[], void>({
       query: () => 'courses/bundles/',
@@ -102,21 +101,25 @@ export const api = createApi({
       query: (id) => `courses/bundles/${id}/`,
       providesTags: ['Bundle'],
     }),
-    
+
     // Purchased Bundles endpoints
     getPurchasedBundles: builder.query<any[], void>({
-      query: () => 'courses/purchased-bundles/',
+      query: () => 'subscriptions/my-bundles/',
       providesTags: ['Bundle'],
+      transformResponse: (response: any) => {
+        // Extract session_bundles from response
+        return response.session_bundles || response.data || response.results || response;
+      },
     }),
     purchaseBundle: builder.mutation<any, { bundle_id: string }>({
       query: (data) => ({
-        url: 'courses/purchased-bundles/',
+        url: 'subscriptions/session-bundles/purchase/',
         method: 'POST',
         body: data,
       }),
       invalidatesTags: ['Bundle'],
     }),
-    
+
     // Availability endpoints
     getAvailability: builder.query<any[], { tutor_id?: string; date?: string }>({
       query: (params = {}) => {
@@ -130,7 +133,7 @@ export const api = createApi({
       },
       providesTags: ['Availability'],
     }),
-    
+
     // Booking Requests endpoints
     getBookingRequests: builder.query<any[], void>({
       query: () => 'courses/booking-requests/',
@@ -144,7 +147,7 @@ export const api = createApi({
       }),
       invalidatesTags: ['Booking'],
     }),
-    
+
     // Direct Sessions endpoints
     getDirectSessions: builder.query<any[], void>({
       query: () => 'courses/direct-sessions/',
@@ -158,7 +161,7 @@ export const api = createApi({
       }),
       invalidatesTags: ['Session'],
     }),
-    
+
     // User progress
     getProgress: builder.query<any, void>({
       query: () => 'progress/overview/',
@@ -171,40 +174,40 @@ export const {
   // Auth hooks
   useLoginMutation,
   useRegisterMutation,
-  
+
   // Course hooks
   useGetCoursesQuery,
   useGetCourseQuery,
-  
+
   // Booking hooks
   useGetBookingsQuery,
   useCreateBookingMutation,
-  
+
   // Session hooks
   useGetSessionsQuery,
   useGetSessionQuery,
-  
+
   // Placement Test hooks
   useGetPlacementTestsQuery,
   useCreatePlacementTestMutation,
-  
+
   // Bundle hooks
   useGetBundlesQuery,
   useGetBundleQuery,
   useGetPurchasedBundlesQuery,
   usePurchaseBundleMutation,
-  
+
   // Availability hooks
   useGetAvailabilityQuery,
-  
+
   // Booking Request hooks
   useGetBookingRequestsQuery,
   useCreateBookingRequestMutation,
-  
+
   // Direct Session hooks
   useGetDirectSessionsQuery,
   useCreateDirectSessionMutation,
-  
+
   // Progress hooks
   useGetProgressQuery,
 } = api;

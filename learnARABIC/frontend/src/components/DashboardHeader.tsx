@@ -7,9 +7,9 @@ interface DashboardHeaderProps {
   subtitle?: string;
 }
 
-const DashboardHeader: React.FC<DashboardHeaderProps> = ({ 
-  title = "Dashboard", 
-  subtitle 
+const DashboardHeader: React.FC<DashboardHeaderProps> = ({
+  title = "Dashboard",
+  subtitle
 }) => {
   const { user } = useAuth();
 
@@ -18,7 +18,7 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
       <div className="flex items-center space-x-4">
         <div className="flex items-center space-x-3">
           {/* User Profile Photo */}
-          <Avatar 
+          <Avatar
             user={user}
             size="md"
             clickable={true}
@@ -47,12 +47,14 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             <option>Arabic - Levantine</option>
           </select>
         </div>
-        <button className="flex items-center space-x-2 bg-teal-600 text-white px-4 py-2 rounded-lg text-sm hover:bg-teal-700 transition-colors">
+        <button className="flex items-center space-x-2 text-white px-4 py-2 rounded-lg text-sm transition-colors" style={{ backgroundColor: '#006D77' }}
+          onMouseEnter={e => ((e.currentTarget as HTMLElement).style.backgroundColor = '#005e67')}
+          onMouseLeave={e => ((e.currentTarget as HTMLElement).style.backgroundColor = '#006D77')}>
           <span>+</span>
           <span>Add Language</span>
         </button>
       </div>
-      
+
       <div className="flex items-center space-x-4">
         <select className="border border-gray-300 rounded-lg px-3 py-1 text-sm">
           <option>Individual Plan</option>
@@ -62,7 +64,10 @@ const DashboardHeader: React.FC<DashboardHeaderProps> = ({
         <button className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
           <span className="text-gray-600">🔔</span>
         </button>
-        <button className="bg-gradient-to-r from-red-600 to-red-700 text-white px-4 py-2 rounded-lg text-sm font-medium hover:from-red-700 hover:to-red-800 transition-all">
+        <button className="text-white px-4 py-2 rounded-lg text-sm font-medium transition-all"
+          style={{ background: 'linear-gradient(to right, #E29578, #d47a5c)' }}
+          onMouseEnter={e => ((e.currentTarget as HTMLElement).style.background = 'linear-gradient(to right, #d47a5c, #c65f40)')}
+          onMouseLeave={e => ((e.currentTarget as HTMLElement).style.background = 'linear-gradient(to right, #E29578, #d47a5c)')}>
           ✨ Upgrade Plan
         </button>
       </div>

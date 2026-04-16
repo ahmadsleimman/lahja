@@ -3,7 +3,7 @@ Create initial session bundles for the tutoring system
 """
 
 from django.core.management.base import BaseCommand
-from apps.courses.models import SessionBundle
+from apps.lahja.models import SessionBundle
 
 
 class Command(BaseCommand):

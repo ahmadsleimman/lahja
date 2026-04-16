@@ -1,0 +1,234 @@
+# Lahja Platform – Database Design Document
+
+## 1. Users Table
+
+| Field         | Type          | Description          |
+| ------------- | ------------- | -------------------- |
+| id            | UUID (PK)     | Unique identifier    |
+| email         | Text (Unique) | User email           |
+| password_hash | Text          | Hashed password      |
+| role          | Text          | student / lp / admin |
+| created_at    | Timestamptz   | Creation time        |
+| last_login_at | Timestamptz   | Last login timestamp |
+| is_active     | Boolean       | Account status       |
+
+---
+
+## 2. Profiles Table
+
+| Field             | Type          | Description          |
+| ----------------- | ------------- | -------------------- |
+| user_id           | UUID (PK, FK) | References users.id  |
+| display_name      | Text          | Public name          |
+| preferred_name    | Text          | Preferred name       |
+| country           | Text          | User country         |
+| timezone          | Text          | User timezone        |
+| native_language   | Text          | User native language |
+| learning_language | Text          | Target language      |
+| bio               | Text          | Profile bio          |
+| created_at        | Timestamptz   | Creation time        |
+
+---
+
+## 3. Dialects Table
+
+| Field           | Type          | Description                     |
+| --------------- | ------------- | ------------------------------- |
+| id              | Serial (PK)   | Dialect ID                      |
+| code            | Text (Unique) | Dialect code (egy, lev, mag...) |
+| name            | Text          | Dialect name                    |
+| language_family | Text          | Language family                 |
+| description     | Text          | Dialect details                 |
+
+---
+
+## 4. LPs Table (Language Providers)
+
+| Field                 | Type          | Description                      |
+| --------------------- | ------------- | -------------------------------- |
+| user_id               | UUID (PK, FK) | References users.id              |
+| rating                | Numeric       | Rating of LP                     |
+| rating_count          | Int           | Rating count                     |
+| bio                   | Text          | LP bio                           |
+| currency              | Text          | Payment currency                 |
+| hourly_price          | Numeric       | Hourly rate                      |
+| cal_integration       | JSONB         | Calendar integration tokens/info |
+| availability_timezone | Text          | LP timezone                      |
+| created_at            | Timestamptz   | Creation date                    |
+
+---
+
+## 5. LP Languages Table
+
+| Field                     | Type        | Description    |
+| ------------------------- | ----------- | -------------- |
+| id                        | Serial (PK) | Identifier     |
+| lp_id                     | UUID (FK)   | LP ID          |
+| dialect_id                | Int (FK)    | Dialect taught |
+| proficiency_level_offered | Text        | Levels offered |
+
+---
+
+## 6. Bundles Table
+
+| Field           | Type        | Description    |
+| --------------- | ----------- | -------------- |
+| id              | UUID (PK)   | Bundle ID      |
+| name            | Text        | Bundle name    |
+| description     | Text        | Description    |
+| price           | Numeric     | Price          |
+| currency        | Text        | Currency       |
+| sessions_count  | Int         | Total sessions |
+| expires_in_days | Int         | Expiry period  |
+| created_at      | Timestamptz | Creation time  |
+| active          | Boolean     | Active or not  |
+
+---
+
+## 7. Bundle Dialects Table
+
+| Field      | Type        | Description |
+| ---------- | ----------- | ----------- |
+| id         | Serial (PK) | ID          |
+| bundle_id  | UUID (FK)   | Bundle      |
+| dialect_id | Int (FK)    | Dialect     |
+
+---
+
+## 8. Purchases Table
+
+| Field              | Type        | Description        |
+| ------------------ | ----------- | ------------------ |
+| id                 | UUID (PK)   | Purchase ID        |
+| user_id            | UUID (FK)   | Student ID         |
+| bundle_id          | UUID (FK)   | Bundle ID          |
+| purchase_date      | Timestamptz | Purchase time      |
+| expires_at         | Timestamptz | Expiration date    |
+| remaining_sessions | Int         | Remaining sessions |
+| total_sessions     | Int         | Total sessions     |
+| payment_status     | Text        | Payment state      |
+| payment_meta       | JSONB       | Payment details    |
+
+---
+
+## 9. User Dialects Table
+
+| Field           | Type        | Description     |
+| --------------- | ----------- | --------------- |
+| id              | UUID (PK)   | ID              |
+| purchase_id     | UUID (FK)   | Linked purchase |
+| user_id         | UUID (FK)   | Student ID      |
+| dialect_id      | Int (FK)    | Dialect         |
+| target_level    | Text        | Target level    |
+| preferred_times | JSONB       | Preferred times |
+| assigned_lp_ids | UUID[]      | Suggested LPs   |
+| created_at      | Timestamptz | Created at      |
+
+---
+
+## 10. Sessions Table
+
+| Field        | Type        | Description             |
+| ------------ | ----------- | ----------------------- |
+| id           | UUID (PK)   | Session ID              |
+| purchase_id  | UUID (FK)   | Purchase                |
+| student_id   | UUID (FK)   | Student ID              |
+| lp_id        | UUID (FK)   | LP ID                   |
+| dialect_id   | Int (FK)    | Dialect                 |
+| start_time   | Timestamptz | Start time              |
+| end_time     | Timestamptz | End time                |
+| status       | Text        | scheduled/completed/etc |
+| meeting_link | Text        | Meeting URL             |
+| created_at   | Timestamptz | Created at              |
+| feedback     | JSONB       | Feedback                |
+| notes        | Text        | Notes                   |
+
+---
+
+## 11. Availability Slots Table
+
+| Field           | Type        | Description               |
+| --------------- | ----------- | ------------------------- |
+| id              | UUID (PK)   | Slot ID                   |
+| lp_id           | UUID (FK)   | LP ID                     |
+| start_time      | Timestamptz | Start time                |
+| end_time        | Timestamptz | End time                  |
+| is_recurring    | Boolean     | Recurring slot?           |
+| recurrence_rule | Text        | Recurrence rule           |
+| source          | Text        | manual or google_calendar |
+| created_at      | Timestamptz | Created at                |
+
+---
+
+## 12. Calendar Events Table
+
+| Field             | Type        | Description         |
+| ----------------- | ----------- | ------------------- |
+| id                | UUID (PK)   | Event ID            |
+| lp_id             | UUID (FK)   | LP ID               |
+| external_event_id | Text        | Google calendar ID  |
+| start_time        | Timestamptz | Start time          |
+| end_time          | Timestamptz | End time            |
+| status            | Text        | confirmed/cancelled |
+| raw_event         | JSONB       | Raw event data      |
+| synced_at         | Timestamptz | Sync time           |
+
+---
+
+## 13. Bookings Table
+
+| Field           | Type        | Description           |
+| --------------- | ----------- | --------------------- |
+| id              | UUID (PK)   | Booking ID            |
+| student_id      | UUID (FK)   | Student ID            |
+| lp_id           | UUID (FK)   | LP ID                 |
+| purchase_id     | UUID (FK)   | Purchase ID           |
+| requested_at    | Timestamptz | Request time          |
+| scheduled_start | Timestamptz | Scheduled start       |
+| scheduled_end   | Timestamptz | Scheduled end         |
+| status          | Text        | pending/confirmed/etc |
+| timezone        | Text        | Student timezone      |
+| metadata        | JSONB       | Extra info            |
+
+---
+
+## 14. AI Daily Words Table
+
+| Field         | Type        | Description    |
+| ------------- | ----------- | -------------- |
+| id            | UUID (PK)   | Word ID        |
+| user_id       | UUID (FK)   | Student ID     |
+| word          | Text        | Assigned word  |
+| dialect_id    | Int (FK)    | Dialect        |
+| level         | Text        | Level assigned |
+| reason        | JSONB       | Why selected   |
+| assigned_date | Date        | Date assigned  |
+| created_at    | Timestamptz | Created at     |
+| seen          | Boolean     | Seen or not    |
+
+---
+
+## 15. Assessments Table
+
+| Field      | Type        | Description     |
+| ---------- | ----------- | --------------- |
+| id         | UUID (PK)   | Assessment ID   |
+| session_id | UUID (FK)   | Session ID      |
+| student_id | UUID (FK)   | Student ID      |
+| lp_id      | UUID (FK)   | LP ID           |
+| score      | Numeric     | Score           |
+| skills     | JSONB       | Skill breakdown |
+| comments   | Text        | LP comments     |
+| created_at | Timestamptz | Created at      |
+
+---
+
+## 16. Analytics Events Table
+
+| Field      | Type           | Description   |
+| ---------- | -------------- | ------------- |
+| id         | Bigserial (PK) | Event ID      |
+| user_id    | UUID           | User ID       |
+| event_type | Text           | Event type    |
+| payload    | JSONB          | Event details |
+| created_at | Timestamptz    | Created at    |

@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 
 interface LoadingSpinnerProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
@@ -19,7 +19,7 @@ const LoadingSpinner: React.FC<LoadingSpinnerProps> = ({
   };
 
   const colorClasses = {
-    primary: 'text-emerald-500',
+    primary: 'text-primary-500',
     white: 'text-white',
     gray: 'text-gray-400'
   };
@@ -146,3 +146,4 @@ const LoadingState: React.FC<LoadingStateProps> = ({
 };
 
 export { LoadingSpinner, LoadingSkeleton, LoadingOverlay, LoadingState };
+

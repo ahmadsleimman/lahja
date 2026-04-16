@@ -1,105 +1,164 @@
 import React from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import DashboardProfileWidget from './DashboardProfileWidget';
+import { Link, useLocation } from 'react-router-dom';
+import {
+  AcademicCapIcon,
+  ArrowRightOnRectangleIcon,
+  BanknotesIcon,
+  CalendarDaysIcon,
+  ChartBarIcon,
+  ChatBubbleLeftEllipsisIcon,
+  ClockIcon,
+  CreditCardIcon,
+  CubeIcon,
+  HomeIcon,
+  SparklesIcon,
+  UserCircleIcon,
+  UserGroupIcon,
+} from '@heroicons/react/24/outline';
+import { useAuth } from '../contexts/AuthContext';
 
 interface SidebarProps {
   className?: string;
 }
 
+interface NavItem {
+  path: string;
+  icon: React.ReactNode;
+  label: string;
+}
+
 const DashboardSidebar: React.FC<SidebarProps> = ({ className = '' }) => {
   const location = useLocation();
-  const navigate = useNavigate();
+  const { user, logout } = useAuth();
 
-  const handleLogout = () => {
-    localStorage.removeItem('access_token');
-    localStorage.removeItem('refresh_token');
-    navigate('/');
-  };
+  const isTutor = user?.role === 'tutor' || ('is_tutor' in (user || {}) && (user as any).is_tutor);
+  const isAdmin = user?.role === 'admin';
 
-  const navItems = [
-    { path: '/dashboard', icon: '🏠', label: 'Home' },
-    { path: '/booking', icon: '📅', label: 'Booking' },
-    { path: '/session-credits', icon: '💳', label: 'Session Credits' },
-    { path: '/my-sessions', icon: '💬', label: 'My Sessions' },
-    { path: '/courses', icon: '📚', label: 'Courses' },
-    { path: '/chat', icon: '💭', label: 'Bundle Chat' },
-    { path: '/placement-tests', icon: '📝', label: 'Placement Tests' },
+  const ic = 'w-[18px] h-[18px] flex-shrink-0';
+
+  const studentNavItems: NavItem[] = [
+    { path: '/dashboard', icon: <HomeIcon className={ic} />, label: 'Home' },
+    { path: '/ai-chat-sessions', icon: <ChatBubbleLeftEllipsisIcon className={ic} />, label: 'AI Chat' },
+    { path: '/ai-courses', icon: <SparklesIcon className={ic} />, label: 'AI Courses' },
+    { path: '/my-sessions', icon: <CalendarDaysIcon className={ic} />, label: 'Sessions' },
+    { path: '/session-credits', icon: <CreditCardIcon className={ic} />, label: 'My Bundles' },
+    { path: '/analytics', icon: <ChartBarIcon className={ic} />, label: 'My Progress' },
   ];
 
-  return (
-    <div className={`w-72 bg-gradient-to-b from-white via-emerald-50/30 to-green-50/30 backdrop-blur-sm shadow-2xl border-r border-emerald-100 ${className}`}>
-      <div className="p-8">
-        {/* Logo */}
-        <div className="flex items-center space-x-4 mb-12">
-          <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 via-green-500 to-teal-500 rounded-2xl flex items-center justify-center shadow-lg">
-            <span className="text-white font-bold text-xl">ع</span>
-          </div>
-          <div>
-            <span className="text-gray-800 font-bold text-xl">Lahja World</span>
-            <p className="text-sm text-gray-600">Learn • Practice • Master</p>
-          </div>
-        </div>
+  const tutorNavItems: NavItem[] = [
+    { path: '/dashboard', icon: <HomeIcon className={ic} />, label: 'Dashboard' },
+    { path: '/lp/sessions', icon: <CalendarDaysIcon className={ic} />, label: 'My Sessions' },
+    { path: '/lp/availability', icon: <ClockIcon className={ic} />, label: 'Availability' },
+    { path: '/lp/students', icon: <UserGroupIcon className={ic} />, label: 'My Students' },
+    { path: '/lp/earnings', icon: <BanknotesIcon className={ic} />, label: 'Earnings' },
+    { path: '/lp/analytics', icon: <ChartBarIcon className={ic} />, label: 'Analytics' },
+    { path: '/lp/profile', icon: <UserCircleIcon className={ic} />, label: 'Profile' },
+  ];
 
-        {/* Navigation */}
-        <nav className="space-y-3 mb-12">
-          {navItems.map((item) => (
+  const adminNavItems: NavItem[] = [
+    { path: '/admin/dashboard', icon: <HomeIcon className={ic} />, label: 'Dashboard' },
+    { path: '/admin/users', icon: <UserGroupIcon className={ic} />, label: 'Users' },
+    { path: '/admin/sessions', icon: <CalendarDaysIcon className={ic} />, label: 'Sessions' },
+    { path: '/admin/bundles', icon: <CubeIcon className={ic} />, label: 'Bundles' },
+    { path: '/admin/analytics', icon: <ChartBarIcon className={ic} />, label: 'Analytics' },
+  ];
+
+  const navItems = isAdmin ? adminNavItems : isTutor ? tutorNavItems : studentNavItems;
+
+  const initials = [user?.first_name?.[0], user?.last_name?.[0]].filter(Boolean).join('').toUpperCase() || '?';
+  const roleLabel = isAdmin ? 'Admin' : isTutor ? 'Tutor' : 'Student';
+
+  return (
+    <div className={`h-full w-full flex flex-col overflow-hidden ${className}`} style={{ background: '#ffffff', borderRight: '1px solid #e8e3dc' }}>
+
+      {/* ── Logo ── */}
+      <Link to="/" className="group flex items-center justify-center px-5 py-3 border-b" style={{ borderColor: '#f0ebe4' }}>
+        <img
+          src="/Gemini_Generated_Image_yq3lapyq3lapyq3l.png"
+          alt="Lahja"
+          style={{ height: '64px', width: 'auto', mixBlendMode: 'multiply', display: 'block', transition: 'transform 0.2s' }}
+          className="group-hover:scale-105"
+        />
+      </Link>
+
+      {/* ── Nav ── */}
+      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-0.5">
+        {/* Section label */}
+        <p className="px-3 mb-2 text-[10px] font-bold text-gray-400 uppercase tracking-widest">Menu</p>
+
+        {navItems.map((item) => {
+          const isActive = location.pathname === item.path ||
+            (item.path !== '/dashboard' && location.pathname.startsWith(item.path));
+          return (
             <Link
               key={item.path}
               to={item.path}
-              className={`flex items-center space-x-4 px-6 py-4 rounded-2xl font-semibold transition-all duration-200 transform hover:scale-105 ${
-                location.pathname === item.path
-                  ? 'bg-gradient-to-r from-emerald-400 via-green-400 to-teal-400 text-white shadow-lg'
-                  : 'text-gray-700 hover:bg-gradient-to-r hover:from-emerald-100 hover:to-green-100 hover:shadow-md'
+              className={`group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 overflow-hidden ${
+                isActive
+                  ? 'text-white shadow-md'
+                  : 'text-gray-600 hover:text-[#006D77] hover:bg-[#f0fafa]'
               }`}
+              style={isActive ? { background: 'linear-gradient(135deg,#006D77,#005861)' } : {}}
             >
-              <span className="text-xl">{item.icon}</span>
-              <span>{item.label}</span>
+              {/* Active left accent bar */}
+              {isActive && (
+                <span className="absolute left-0 top-2 bottom-2 w-0.5 rounded-full bg-white/60" />
+              )}
+              {/* Shimmer sweep on hover (inactive only) */}
+              {!isActive && (
+                <span className="pointer-events-none absolute inset-y-0 left-0 w-0 group-hover:w-full transition-all duration-500 bg-gradient-to-r from-transparent via-[#006D77]/5 to-transparent rounded-xl" />
+              )}
+              <span className={`flex-shrink-0 transition-transform duration-150 ${isActive ? 'text-white' : 'text-gray-400 group-hover:text-[#006D77] group-hover:scale-110'}`}>
+                {item.icon}
+              </span>
+              <span className="truncate">{item.label}</span>
+              {/* Active dot */}
+              {isActive && <span className="ml-auto w-1.5 h-1.5 rounded-full bg-white/70 flex-shrink-0" />}
             </Link>
-          ))}
-        </nav>
+          );
+        })}
+      </nav>
 
-        {/* Quick Stats */}
-        <div className="bg-gradient-to-r from-emerald-100 to-green-100 rounded-2xl p-6 mb-8 border border-emerald-200">
-          <h4 className="text-sm font-bold text-gray-800 mb-4">🏆 This Week</h4>
-          <div className="space-y-3">
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-600">Lessons</span>
-              <div className="flex items-center space-x-2">
-                <span className="text-sm font-bold text-emerald-600">5/7</span>
-                <div className="w-8 h-2 bg-white/60 rounded-full overflow-hidden">
-                  <div className="w-5/7 h-full bg-gradient-to-r from-emerald-400 to-green-400 rounded-full"></div>
-                </div>
-              </div>
-            </div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm text-gray-600">Sessions</span>
-              <div className="flex items-center space-x-2">
-                <span className="text-sm font-bold text-green-600">2/3</span>
-                <div className="w-8 h-2 bg-white/60 rounded-full overflow-hidden">
-                  <div className="w-2/3 h-full bg-gradient-to-r from-green-400 to-teal-400 rounded-full"></div>
-                </div>
-              </div>
-            </div>
+      {/* ── Bottom: Profile + Logout ── */}
+      <div className="px-3 py-3 border-t space-y-0.5" style={{ borderColor: '#f0ebe4' }}>
+        <Link
+          to="/profile"
+          className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold transition-all duration-150 overflow-hidden ${
+            location.pathname === '/profile'
+              ? 'text-white shadow-md'
+              : 'text-gray-600 hover:text-[#006D77] hover:bg-[#f0fafa]'
+          }`}
+          style={location.pathname === '/profile' ? { background: 'linear-gradient(135deg,#006D77,#005861)' } : {}}
+        >
+          <UserCircleIcon className={`${ic} flex-shrink-0 ${location.pathname === '/profile' ? 'text-white' : 'text-gray-400 group-hover:text-[#006D77]'}`} />
+          <span>Profile</span>
+        </Link>
+        <button
+          onClick={() => logout()}
+          className="group flex items-center gap-3 w-full px-3 py-2.5 rounded-xl text-sm font-semibold text-gray-500 hover:text-red-600 hover:bg-red-50 transition-all duration-150"
+        >
+          <ArrowRightOnRectangleIcon className={`${ic} flex-shrink-0 text-gray-400 group-hover:text-red-500`} />
+          <span>Logout</span>
+        </button>
+
+        {/* User identity card */}
+        <div className="mt-2 mx-0.5 p-3 rounded-xl flex items-center gap-3" style={{ background: 'linear-gradient(135deg,#f8f5f0,#f0ebe4)' }}>
+          <div
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-black text-white flex-shrink-0 shadow-sm"
+            style={{ background: 'linear-gradient(135deg,#006D77,#004e57)' }}
+          >
+            {initials}
           </div>
-        </div>
-
-        {/* User Profile Section */}
-        <DashboardProfileWidget />
-          
-        {/* User Actions */}
-        <div className="space-y-2 mt-4">
-          <Link
-            to="/settings"
-            className="block w-full text-center px-4 py-3 text-sm font-semibold text-gray-700 hover:bg-white/60 rounded-xl transition-all duration-200"
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-bold text-[#0F1923] truncate leading-tight">{user?.first_name} {user?.last_name}</p>
+            <p className="text-[10px] text-gray-400 font-medium leading-tight">{roleLabel}</p>
+          </div>
+          <span
+            className="flex-shrink-0 text-[9px] font-bold px-1.5 py-0.5 rounded-full"
+            style={{ background: '#006D7718', color: '#006D77' }}
           >
-            ⚙️ Settings
-          </Link>
-          <button
-            onClick={handleLogout}
-            className="block w-full text-center px-4 py-3 text-sm font-semibold text-red-600 hover:bg-red-50 rounded-xl transition-all duration-200"
-          >
-            🚪 Logout
-          </button>
+            {isAdmin ? 'Admin' : isTutor ? 'Pro' : 'Free'}
+          </span>
         </div>
       </div>
     </div>

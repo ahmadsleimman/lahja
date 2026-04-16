@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+﻿import React, { forwardRef } from 'react';
 
 export interface FormInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -33,9 +33,9 @@ const FormInput = forwardRef<HTMLInputElement, FormInputProps>(({
   `;
 
   const variantClasses = {
-    default: 'border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500',
-    floating: 'border-0 border-b-2 border-gray-300 rounded-none bg-transparent focus:border-emerald-500 focus:ring-0',
-    minimal: 'border-0 bg-gray-50 rounded-lg focus:bg-white focus:ring-2 focus:ring-emerald-500'
+    default: 'border border-gray-300 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500',
+    floating: 'border-0 border-b-2 border-gray-300 rounded-none bg-transparent focus:border-primary-500 focus:ring-0',
+    minimal: 'border-0 bg-gray-50 rounded-lg focus:bg-white focus:ring-2 focus:ring-primary-500'
   };
 
   if (variant === 'floating') {
@@ -51,7 +51,7 @@ const FormInput = forwardRef<HTMLInputElement, FormInputProps>(({
         {label && (
           <label
             htmlFor={inputId}
-            className="absolute text-sm text-gray-500 duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:left-0 peer-focus:text-emerald-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6"
+            className="absolute text-sm text-gray-500 duration-300 transform -translate-y-6 scale-75 top-3 -z-10 origin-[0] peer-focus:left-0 peer-focus:text-primary-600 peer-placeholder-shown:scale-100 peer-placeholder-shown:translate-y-0 peer-focus:scale-75 peer-focus:-translate-y-6"
           >
             {label}
           </label>
@@ -119,3 +119,4 @@ const FormInput = forwardRef<HTMLInputElement, FormInputProps>(({
 FormInput.displayName = 'FormInput';
 
 export default FormInput;
+

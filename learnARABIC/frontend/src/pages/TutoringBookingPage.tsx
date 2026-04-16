@@ -1,4 +1,4 @@
-import {
+﻿import {
   ChatBubbleLeftRightIcon,
   CheckCircleIcon,
   ClockIcon,
@@ -8,6 +8,7 @@ import {
 } from '@heroicons/react/24/outline';
 import React, { useEffect, useState } from 'react';
 import BookingProtectionBanner from '../components/BookingProtectionBanner';
+import PageLoader from '../components/ui/PageLoader';
 
 interface SessionBundle {
   id: number;
@@ -228,7 +229,7 @@ const TutoringBookingPage: React.FC = () => {
     try {
       const response = await fetch('/api/subscriptions/session-bundles/', {
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
         }
       });
       const data = await response.json();
@@ -242,7 +243,7 @@ const TutoringBookingPage: React.FC = () => {
     try {
       const response = await fetch('/api/subscriptions/my-bundles/', {
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
         }
       });
       const data = await response.json();
@@ -256,7 +257,7 @@ const TutoringBookingPage: React.FC = () => {
     try {
       const response = await fetch('/api/tutoring/search/', {
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
         }
       });
       const data = await response.json();
@@ -272,7 +273,7 @@ const TutoringBookingPage: React.FC = () => {
       const response = await fetch('/api/subscriptions/session-bundles/purchase/', {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
@@ -308,7 +309,7 @@ const TutoringBookingPage: React.FC = () => {
       const response = await fetch('/api/tutoring/bookings/create/', {
         method: 'POST',
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
@@ -337,15 +338,11 @@ const TutoringBookingPage: React.FC = () => {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-brand-400"></div>
-      </div>
-    );
+    return <PageLoader variant="booking" message="Loading booking page..." />;
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8">
+    <div className="min-h-screen py-8" style={{ backgroundColor: '#F8F5F0' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="text-center mb-8">
@@ -438,7 +435,7 @@ const TutoringBookingPage: React.FC = () => {
                     onClick={() => setShowBundlePurchase(false)}
                     className="text-gray-400 hover:text-gray-600"
                   >
-                    ✕
+                    âœ•
                   </button>
                 </div>
                 <p className="text-gray-600 mt-1">Choose a session bundle to start booking tutoring sessions</p>
@@ -504,11 +501,10 @@ const TutoringBookingPage: React.FC = () => {
                   <div
                     key={tutor.id}
                     onClick={() => setSelectedTutor(tutor)}
-                    className={`border-2 rounded-xl p-4 cursor-pointer transition-colors ${
-                      selectedTutor?.id === tutor.id
-                        ? 'border-brand-400 bg-brand-50'
-                        : 'border-gray-200 hover:border-gray-300'
-                    }`}
+                    className={`border-2 rounded-xl p-4 cursor-pointer transition-colors ${selectedTutor?.id === tutor.id
+                      ? 'border-brand-400 bg-brand-50'
+                      : 'border-gray-200 hover:border-gray-300'
+                      }`}
                   >
                     <div className="text-center mb-3">
                       <div className="w-16 h-16 bg-brand-100 rounded-full flex items-center justify-center mx-auto mb-2">
@@ -551,7 +547,7 @@ const TutoringBookingPage: React.FC = () => {
                     </label>
                     <select
                       value={bookingForm.session_type}
-                      onChange={(e) => setBookingForm({...bookingForm, session_type: e.target.value})}
+                      onChange={(e) => setBookingForm({ ...bookingForm, session_type: e.target.value })}
                       className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-brand-400 focus:border-brand-400"
                     >
                       <option value="conversation">Conversation Practice</option>
@@ -569,7 +565,7 @@ const TutoringBookingPage: React.FC = () => {
                     </label>
                     <select
                       value={bookingForm.duration_minutes}
-                      onChange={(e) => setBookingForm({...bookingForm, duration_minutes: parseInt(e.target.value)})}
+                      onChange={(e) => setBookingForm({ ...bookingForm, duration_minutes: parseInt(e.target.value) })}
                       className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-brand-400 focus:border-brand-400"
                     >
                       <option value={30}>30 minutes</option>
@@ -585,7 +581,7 @@ const TutoringBookingPage: React.FC = () => {
                     <input
                       type="date"
                       value={bookingForm.preferred_date}
-                      onChange={(e) => setBookingForm({...bookingForm, preferred_date: e.target.value})}
+                      onChange={(e) => setBookingForm({ ...bookingForm, preferred_date: e.target.value })}
                       min={new Date().toISOString().split('T')[0]}
                       className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-brand-400 focus:border-brand-400"
                     />
@@ -598,7 +594,7 @@ const TutoringBookingPage: React.FC = () => {
                     <input
                       type="time"
                       value={bookingForm.preferred_time}
-                      onChange={(e) => setBookingForm({...bookingForm, preferred_time: e.target.value})}
+                      onChange={(e) => setBookingForm({ ...bookingForm, preferred_time: e.target.value })}
                       className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-brand-400 focus:border-brand-400"
                     />
                   </div>
@@ -609,7 +605,7 @@ const TutoringBookingPage: React.FC = () => {
                     </label>
                     <textarea
                       value={bookingForm.learning_goals}
-                      onChange={(e) => setBookingForm({...bookingForm, learning_goals: e.target.value})}
+                      onChange={(e) => setBookingForm({ ...bookingForm, learning_goals: e.target.value })}
                       placeholder="What would you like to focus on in this session?"
                       rows={3}
                       className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-brand-400 focus:border-brand-400"
@@ -622,7 +618,7 @@ const TutoringBookingPage: React.FC = () => {
                     </label>
                     <textarea
                       value={bookingForm.special_requests}
-                      onChange={(e) => setBookingForm({...bookingForm, special_requests: e.target.value})}
+                      onChange={(e) => setBookingForm({ ...bookingForm, special_requests: e.target.value })}
                       placeholder="Any specific requirements or preferences?"
                       rows={2}
                       className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-brand-400 focus:border-brand-400"
@@ -666,4 +662,6 @@ const TutoringBookingPage: React.FC = () => {
 };
 
 export default TutoringBookingPage;
+
+
 

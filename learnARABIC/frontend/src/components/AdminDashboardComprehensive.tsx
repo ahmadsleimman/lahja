@@ -1,16 +1,15 @@
-import React, { useState, useEffect } from 'react';
-import {
-  UserGroupIcon,
+﻿import {
   AcademicCapIcon,
-  ChatBubbleLeftRightIcon,
-  ChartBarIcon,
-  CogIcon,
-  BookOpenIcon,
-  StarIcon,
-  ClockIcon,
   BellIcon,
-  CheckCircleIcon
+  BookOpenIcon,
+  ChartBarIcon,
+  ChatBubbleLeftRightIcon,
+  CheckCircleIcon,
+  CogIcon,
+  StarIcon,
+  UserGroupIcon
 } from '@heroicons/react/24/outline';
+import React, { useEffect, useState } from 'react';
 
 interface AdminStats {
   totalUsers: number;
@@ -54,7 +53,7 @@ const AdminDashboardComprehensive: React.FC = () => {
       count: 1248,
       recentCount: 23,
       icon: UserGroupIcon,
-      color: 'emerald',
+      color: 'primary',
       description: 'User accounts, student profiles, dialect preferences, achievements'
     },
     {
@@ -101,7 +100,7 @@ const AdminDashboardComprehensive: React.FC = () => {
 
   const adminFeatures = [
     {
-      title: '🔐 Enhanced User Management',
+      title: 'ðŸ” Enhanced User Management',
       features: [
         'Comprehensive user profiles with dialect preferences',
         'Student achievements and XP tracking',
@@ -110,7 +109,7 @@ const AdminDashboardComprehensive: React.FC = () => {
       ]
     },
     {
-      title: '🤖 AI Features Administration',
+      title: 'ðŸ¤– AI Features Administration',
       features: [
         'AI chat sessions with inline message management',
         'Pronunciation analysis with score visualization',
@@ -119,7 +118,7 @@ const AdminDashboardComprehensive: React.FC = () => {
       ]
     },
     {
-      title: '📊 Progress & Analytics',
+      title: 'ðŸ“Š Progress & Analytics',
       features: [
         'Learning paths with completion tracking',
         'Skill assessments with improvement indicators',
@@ -128,7 +127,7 @@ const AdminDashboardComprehensive: React.FC = () => {
       ]
     },
     {
-      title: '💳 Subscription Management',
+      title: 'ðŸ’³ Subscription Management',
       features: [
         'Subscription plans with active subscriber counts',
         'User subscriptions with AI usage tracking',
@@ -137,7 +136,7 @@ const AdminDashboardComprehensive: React.FC = () => {
       ]
     },
     {
-      title: '👨‍🏫 Tutoring System',
+      title: 'ðŸ‘¨â€ðŸ« Tutoring System',
       features: [
         'Booking requests with response time tracking',
         'Tutoring sessions with duration analysis',
@@ -146,7 +145,7 @@ const AdminDashboardComprehensive: React.FC = () => {
       ]
     },
     {
-      title: '📚 Course Administration',
+      title: 'ðŸ“š Course Administration',
       features: [
         'Courses with enrollment stats and rating displays',
         'Lessons with difficulty indicators and completions',
@@ -170,7 +169,7 @@ const AdminDashboardComprehensive: React.FC = () => {
       setLoading(true);
       // Mock API delay
       await new Promise(resolve => setTimeout(resolve, 1000));
-      
+
       setStats({
         totalUsers: 1248,
         activeStudents: 956,
@@ -187,11 +186,11 @@ const AdminDashboardComprehensive: React.FC = () => {
     fetchStats();
   }, []);
 
-  const StatCard: React.FC<{ title: string; value: number | string; change?: string; color?: string }> = ({ 
-    title, 
-    value, 
-    change, 
-    color = 'emerald' 
+  const StatCard: React.FC<{ title: string; value: number | string; change?: string; color?: string }> = ({
+    title,
+    value,
+    change,
+    color = 'primary'
   }) => (
     <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
       <h3 className="text-sm font-medium text-gray-500 mb-2">{title}</h3>
@@ -210,7 +209,7 @@ const AdminDashboardComprehensive: React.FC = () => {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600 mx-auto"></div>
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-600 mx-auto"></div>
           <p className="mt-4 text-gray-600">Loading admin dashboard...</p>
         </div>
       </div>
@@ -224,7 +223,7 @@ const AdminDashboardComprehensive: React.FC = () => {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-6">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-xl flex items-center justify-center">
+              <div className="w-10 h-10 bg-gradient-to-br from-primary-500 to-primary-600 rounded-xl flex items-center justify-center">
                 <CogIcon className="w-6 h-6 text-white" />
               </div>
               <div>
@@ -234,8 +233,8 @@ const AdminDashboardComprehensive: React.FC = () => {
             </div>
             <div className="flex items-center space-x-4">
               <BellIcon className="w-6 h-6 text-gray-400 hover:text-gray-600 cursor-pointer" />
-              <div className="w-8 h-8 bg-emerald-100 rounded-full flex items-center justify-center">
-                <span className="text-emerald-600 font-medium text-sm">A</span>
+              <div className="w-8 h-8 bg-primary-100 rounded-full flex items-center justify-center">
+                <span className="text-primary-600 font-medium text-sm">A</span>
               </div>
             </div>
           </div>
@@ -245,7 +244,7 @@ const AdminDashboardComprehensive: React.FC = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Stats Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-          <StatCard title="Total Users" value={stats.totalUsers} change="+12%" color="emerald" />
+          <StatCard title="Total Users" value={stats.totalUsers} change="+12%" color="primary" />
           <StatCard title="Active Students" value={stats.activeStudents} change="+8%" color="blue" />
           <StatCard title="Subscriptions" value={stats.activeSubscriptions} change="+15%" color="purple" />
           <StatCard title="Revenue ($)" value={stats.revenue} change="+23%" color="amber" />
@@ -255,18 +254,17 @@ const AdminDashboardComprehensive: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-8">
           <div className="lg:col-span-2">
             <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-              <h2 className="text-lg font-semibold text-gray-900 mb-6">📊 Model Administration Overview</h2>
+              <h2 className="text-lg font-semibold text-gray-900 mb-6">ðŸ“Š Model Administration Overview</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {modelSummaries.map((model, index) => {
                   const Icon = model.icon;
                   return (
-                    <div 
+                    <div
                       key={index}
-                      className={`p-4 rounded-lg border-2 cursor-pointer transition-all duration-200 ${
-                        selectedModel === model.name.toLowerCase().replace(/\\s+/g, '-')
-                          ? `border-${model.color}-300 bg-${model.color}-50`
-                          : 'border-gray-200 hover:border-gray-300'
-                      }`}
+                      className={`p-4 rounded-lg border-2 cursor-pointer transition-all duration-200 ${selectedModel === model.name.toLowerCase().replace(/\\s+/g, '-')
+                        ? `border-${model.color}-300 bg-${model.color}-50`
+                        : 'border-gray-200 hover:border-gray-300'
+                        }`}
                       onClick={() => setSelectedModel(model.name.toLowerCase().replace(/\\s+/g, '-'))}
                     >
                       <div className="flex items-start justify-between mb-3">
@@ -288,17 +286,16 @@ const AdminDashboardComprehensive: React.FC = () => {
           </div>
 
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-            <h2 className="text-lg font-semibold text-gray-900 mb-4">🕒 Recent Activity</h2>
+            <h2 className="text-lg font-semibold text-gray-900 mb-4">ðŸ•’ Recent Activity</h2>
             <div className="space-y-3">
               {recentActivities.map((activity, index) => (
                 <div key={index} className="flex items-start space-x-3">
-                  <div className={`w-2 h-2 rounded-full mt-2 ${
-                    activity.type === 'success' ? 'bg-green-400' :
+                  <div className={`w-2 h-2 rounded-full mt-2 ${activity.type === 'success' ? 'bg-green-400' :
                     activity.type === 'warning' ? 'bg-yellow-400' : 'bg-blue-400'
-                  }`}></div>
+                    }`}></div>
                   <div className="flex-1 min-w-0">
                     <p className="text-sm text-gray-900">{activity.action}</p>
-                    <p className="text-xs text-gray-500">{activity.user} • {activity.time}</p>
+                    <p className="text-xs text-gray-500">{activity.user} â€¢ {activity.time}</p>
                   </div>
                 </div>
               ))}
@@ -308,7 +305,7 @@ const AdminDashboardComprehensive: React.FC = () => {
 
         {/* Admin Features Showcase */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
-          <h2 className="text-lg font-semibold text-gray-900 mb-6">🚀 Enhanced Admin Features</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-6">ðŸš€ Enhanced Admin Features</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {adminFeatures.map((category, index) => (
               <div key={index} className="space-y-3">
@@ -316,7 +313,7 @@ const AdminDashboardComprehensive: React.FC = () => {
                 <ul className="space-y-2">
                   {category.features.map((feature, featureIndex) => (
                     <li key={featureIndex} className="flex items-start space-x-2">
-                      <CheckCircleIcon className="w-4 h-4 text-emerald-500 mt-0.5 flex-shrink-0" />
+                      <CheckCircleIcon className="w-4 h-4 text-primary-500 mt-0.5 flex-shrink-0" />
                       <span className="text-sm text-gray-600">{feature}</span>
                     </li>
                   ))}
@@ -328,26 +325,26 @@ const AdminDashboardComprehensive: React.FC = () => {
 
         {/* Quick Actions */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
-          <h2 className="text-lg font-semibold text-gray-900 mb-4">⚡ Quick Actions</h2>
+          <h2 className="text-lg font-semibold text-gray-900 mb-4">âš¡ Quick Actions</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
             {[
-              { name: 'Users', path: '/admin/users/', icon: '👥', color: 'emerald' },
-              { name: 'AI Features', path: '/admin/ai_features/', icon: '🤖', color: 'blue' },
-              { name: 'Progress', path: '/admin/progress/', icon: '📊', color: 'purple' },
-              { name: 'Subscriptions', path: '/admin/subscriptions/', icon: '💳', color: 'amber' },
-              { name: 'Tutoring', path: '/admin/tutoring/', icon: '👨‍🏫', color: 'pink' },
-              { name: 'Courses', path: '/admin/courses/', icon: '📚', color: 'indigo' }
+              { name: 'Users', path: '/admin/users/', icon: 'ðŸ'¥', color: 'teal' },
+            {name: 'AI Features', path: '/admin/ai_features/', icon: 'ðŸ¤–', color: 'blue' },
+            {name: 'Progress', path: '/admin/progress/', icon: 'ðŸ“Š', color: 'purple' },
+            {name: 'Subscriptions', path: '/admin/subscriptions/', icon: 'ðŸ’³', color: 'amber' },
+            {name: 'Tutoring', path: '/admin/tutoring/', icon: 'ðŸ‘¨â€ðŸ«', color: 'pink' },
+            {name: 'Courses', path: '/admin/courses/', icon: 'ðŸ“š', color: 'indigo' }
             ].map((action, index) => (
-              <a
-                key={index}
-                href={action.path}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`p-4 rounded-lg border-2 border-gray-200 hover:border-${action.color}-300 hover:bg-${action.color}-50 transition-all duration-200 text-center group`}
-              >
-                <div className="text-2xl mb-2">{action.icon}</div>
-                <div className="text-sm font-medium text-gray-700 group-hover:text-gray-900">{action.name}</div>
-              </a>
+            <a
+              key={index}
+              href={action.path}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={`p-4 rounded-lg border-2 border-gray-200 hover:border-${action.color}-300 hover:bg-${action.color}-50 transition-all duration-200 text-center group`}
+            >
+              <div className="text-2xl mb-2">{action.icon}</div>
+              <div className="text-sm font-medium text-gray-700 group-hover:text-gray-900">{action.name}</div>
+            </a>
             ))}
           </div>
         </div>
@@ -357,3 +354,4 @@ const AdminDashboardComprehensive: React.FC = () => {
 };
 
 export default AdminDashboardComprehensive;
+

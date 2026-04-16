@@ -1,0 +1,296 @@
+/* ============================================================
+   WIDGET STYLES  v2  — Professional, theme-aligned
+   DailyAdviceCard | CreditBalanceWidget | FeedbackCard
+   Design tokens:
+     --primary: #006D77    --primary-dk: #004e57
+     --accent:  #E29578    --bg: #F8F5F0
+   ============================================================ */
+
+/* ── DailyAdviceCard ─────────────────────────────────────── */
+
+.advice-card {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+}
+
+.advice-card__shimmer {
+  display: block;
+  background: linear-gradient(90deg, #f0f4f8 25%, #e6ecf2 50%, #f0f4f8 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+/* ── CreditBalanceWidget ─────────────────────────────────── */
+
+.credit-widget {
+  position: relative;
+  width: 100%;
+}
+
+.credit-widget--loading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  color: #94a3b8;
+  font-size: 0.88rem;
+}
+
+.credit-widget__btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 16px;
+  width: 100%;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.credit-widget__btn:hover {
+  border-color: #006D77;
+  background: #f0f9fa;
+}
+
+.credit-widget__icon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.credit-widget__label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #94a3b8;
+  flex: 1;
+  text-align: left;
+}
+
+.credit-widget__balance {
+  font-size: 1.5rem;
+  font-weight: 900;
+  color: #006D77;
+  letter-spacing: -0.02em;
+}
+
+.credit-widget__dropdown {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 8px);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.1);
+  z-index: 200;
+  padding: 16px;
+}
+
+.credit-widget__dropdown-title {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #006D77;
+  margin: 0 0 12px;
+}
+
+.credit-widget__empty {
+  font-size: 0.84rem;
+  color: #94a3b8;
+  text-align: center;
+  padding: 8px 0;
+}
+
+.credit-widget__list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.credit-widget__item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+  font-size: 0.81rem;
+}
+
+.credit-widget__item-label {
+  color: #334155;
+  flex: 1;
+  font-weight: 500;
+}
+
+.credit-widget__item-amount {
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.credit-widget__item-amount--positive {
+  color: #006D77;
+}
+
+.credit-widget__item-amount--negative {
+  color: #ef4444;
+}
+
+.credit-widget__item-balance {
+  color: #94a3b8;
+  white-space: nowrap;
+  font-size: 0.76rem;
+}
+
+/* ── FeedbackCard ────────────────────────────────────────── */
+
+.feedback-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+  transition: box-shadow 0.2s;
+}
+
+.feedback-card:hover {
+  box-shadow: 0 4px 14px rgba(0, 109, 119, 0.1);
+}
+
+.feedback-card__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.feedback-card__source {
+  flex: 1;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.feedback-card__date {
+  font-size: 0.78rem;
+  color: #94a3b8;
+}
+
+.feedback-card__chevron {
+  font-size: 0.72rem;
+  color: #64748b;
+  margin-left: 4px;
+}
+
+.feedback-card__scores {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.feedback-card__score {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.feedback-card__score-label {
+  width: 100px;
+  font-size: 0.82rem;
+  color: #64748b;
+  flex-shrink: 0;
+}
+
+.feedback-card__score-bar-bg {
+  flex: 1;
+  height: 7px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.feedback-card__score-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.5s ease;
+}
+
+.feedback-card__score-value {
+  width: 28px;
+  text-align: right;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #334155;
+  flex-shrink: 0;
+}
+
+.feedback-card__body {
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.feedback-card__raw {
+  font-size: 0.88rem;
+  color: #475569;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  background: #f8fafc;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.feedback-card__section {
+  font-size: 0.86rem;
+}
+
+.feedback-card__section-title {
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+}
+
+.feedback-card__section ul {
+  list-style: disc;
+  padding-left: 18px;
+  margin: 0;
+  color: #475569;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.feedback-card__section ul li {
+  line-height: 1.5;
+}

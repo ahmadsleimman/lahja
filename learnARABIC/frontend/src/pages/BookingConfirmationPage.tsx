@@ -62,7 +62,7 @@ const BookingConfirmationPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-brand-50 via-white to-sand-50 py-12">
+    <div className="min-h-screen py-12" style={{ backgroundColor: '#F8F5F0' }}>
       <div className="max-w-3xl mx-auto px-4">
         {/* Success Animation */}
         <div className="text-center mb-8">
@@ -80,7 +80,7 @@ const BookingConfirmationPage: React.FC = () => {
         {/* Booking Details Card */}
         <div className="bg-white rounded-xl shadow-lg border border-gray-100 overflow-hidden mb-6">
           {/* Tutor Info Header */}
-          <div className="bg-gradient-to-r from-brand-500 to-brand-600 p-6 text-white">
+          <div className="rounded-t-xl p-6 text-white" style={{ background: 'linear-gradient(135deg, #006D77, #004e57)' }}>
             <div className="flex items-center gap-4">
               <Avatar
                 user={{
@@ -94,7 +94,7 @@ const BookingConfirmationPage: React.FC = () => {
                 <h2 className="text-2xl font-bold">
                   {tutor.user.first_name} {tutor.user.last_name}
                 </h2>
-                <p className="text-brand-100">Your Arabic Tutor</p>
+                <p className="text-white/80">Your Arabic Tutor</p>
               </div>
             </div>
           </div>
@@ -104,8 +104,8 @@ const BookingConfirmationPage: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Date */}
               <div className="flex items-start gap-3">
-                <div className="bg-brand-100 p-3 rounded-lg">
-                  <CalendarIcon className="w-6 h-6 text-brand-500" />
+                <div className="rounded-lg p-3" style={{ backgroundColor: '#e6f4f5' }}>
+                  <CalendarIcon className="w-6 h-6" style={{ color: '#006D77' }} />
                 </div>
                 <div>
                   <div className="text-sm font-medium text-gray-500 mb-1">Date</div>
@@ -117,8 +117,8 @@ const BookingConfirmationPage: React.FC = () => {
 
               {/* Time */}
               <div className="flex items-start gap-3">
-                <div className="bg-brand-100 p-3 rounded-lg">
-                  <ClockIcon className="w-6 h-6 text-brand-500" />
+                <div className="rounded-lg p-3" style={{ backgroundColor: '#e6f4f5' }}>
+                  <ClockIcon className="w-6 h-6" style={{ color: '#006D77' }} />
                 </div>
                 <div>
                   <div className="text-sm font-medium text-gray-500 mb-1">Time</div>
@@ -133,8 +133,8 @@ const BookingConfirmationPage: React.FC = () => {
 
               {/* Session Type */}
               <div className="flex items-start gap-3">
-                <div className="bg-brand-100 p-3 rounded-lg">
-                  <UserIcon className="w-6 h-6 text-brand-500" />
+                <div className="rounded-lg p-3" style={{ backgroundColor: '#e6f4f5' }}>
+                  <UserIcon className="w-6 h-6" style={{ color: '#006D77' }} />
                 </div>
                 <div>
                   <div className="text-sm font-medium text-gray-500 mb-1">Session Type</div>
@@ -251,7 +251,7 @@ const BookingConfirmationPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row gap-4">
           <Link
             to="/my-sessions"
-            className="flex-1 bg-brand-500 hover:bg-brand-600 text-white py-3 px-6 rounded-lg font-semibold text-center transition-colors"
+            className="flex-1 text-white py-3 px-6 rounded-lg font-semibold text-center transition-colors" style={{ backgroundColor: '#006D77' }}
           >
             View My Sessions
           </Link>

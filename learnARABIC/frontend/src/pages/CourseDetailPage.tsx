@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import React, { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import PageLoader from '../components/ui/PageLoader';
 import { useGetCourseQuery } from '../services/api';
-import { API_ENDPOINTS } from '../config/apiEndpoints';
 
 interface Course {
   id: string;
@@ -41,10 +41,10 @@ const CourseDetailPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState('overview');
 
   // RTK Query hook for course data
-  const { 
-    data: course, 
-    isLoading: loading, 
-    error 
+  const {
+    data: course,
+    isLoading: loading,
+    error
   } = useGetCourseQuery(courseId || '', { skip: !courseId });
 
   useEffect(() => {
@@ -56,14 +56,14 @@ const CourseDetailPage: React.FC = () => {
   const fetchLessons = async () => {
     try {
       const token = localStorage.getItem('access_token');
-      
+
       const lessonsResponse = await fetch(`http://127.0.0.1:8000/api/courses/courses/${courseId}/lessons/`, {
         headers: {
           'Authorization': token ? `Bearer ${token}` : '',
           'Content-Type': 'application/json'
         }
       });
-      
+
       if (lessonsResponse.ok) {
         const lessonsData = await lessonsResponse.json();
         setLessons(lessonsData.results || lessonsData);
@@ -77,7 +77,7 @@ const CourseDetailPage: React.FC = () => {
     try {
       setEnrolling(true);
       const token = localStorage.getItem('access_token');
-      
+
       const response = await fetch(`http://127.0.0.1:8000/api/courses/courses/${courseId}/enroll/`, {
         method: 'POST',
         headers: {
@@ -85,7 +85,7 @@ const CourseDetailPage: React.FC = () => {
           'Content-Type': 'application/json'
         }
       });
-      
+
       if (response.ok) {
         navigate('/dashboard');
       } else {
@@ -136,14 +136,7 @@ const CourseDetailPage: React.FC = () => {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-brand-400"></div>
-          <p className="mt-4 text-gray-600">Loading course details...</p>
-        </div>
-      </div>
-    );
+    return <PageLoader variant="courses" message="Loading course details..." />;
   }
 
   if (error || !course) {
@@ -153,7 +146,7 @@ const CourseDetailPage: React.FC = () => {
           <div className="text-6xl mb-4">😞</div>
           <h2 className="text-2xl font-bold text-gray-800 mb-2">Course not found</h2>
           <p className="text-gray-600 mb-6">
-            {error && 'data' in error 
+            {error && 'data' in error
               ? `Error: ${error.status} - ${JSON.stringify(error.data)}`
               : 'The course you are looking for does not exist.'
             }
@@ -284,11 +277,10 @@ const CourseDetailPage: React.FC = () => {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`px-6 py-4 font-medium border-b-2 transition-colors ${
-                    activeTab === tab.id
+                  className={`px-6 py-4 font-medium border-b-2 transition-colors ${activeTab === tab.id
                       ? 'border-brand-400 text-brand-400'
                       : 'border-transparent text-gray-500 hover:text-gray-700'
-                  }`}
+                    }`}
                 >
                   {tab.label}
                 </button>
@@ -394,7 +386,7 @@ const CourseDetailPage: React.FC = () => {
                   <div>
                     <h4 className="text-2xl font-bold text-gray-800 mb-2">Expert Arabic Instructor</h4>
                     <p className="text-gray-600 mb-4">
-                      Certified native Arabic speaker with years of experience teaching students from around the world. 
+                      Certified native Arabic speaker with years of experience teaching students from around the world.
                       Specialized in modern Arabic pedagogy and interactive learning methods.
                     </p>
                     <div className="flex items-center space-x-4 text-sm text-gray-500">

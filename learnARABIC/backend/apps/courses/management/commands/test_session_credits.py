@@ -4,7 +4,7 @@ Test the session credit system end-to-end
 
 from django.core.management.base import BaseCommand
 from django.contrib.auth import get_user_model
-from apps.courses.models import SessionBundle, PurchasedBundle
+from apps.lahja.models import SessionBundle, PurchasedBundle
 from apps.tutoring.models import BookingRequest
 from apps.users.models import TutorProfile
 from django.utils import timezone
@@ -117,7 +117,7 @@ class Command(BaseCommand):
         self.stdout.write("\n6. Simulating tutor acceptance...")
         success = booking_request.consume_session_credit()
         self.stdout.write(f"   Credit consumed: {success}")
-        
+
         # Check remaining credits
         remaining_credits = BookingRequest.get_user_session_credits(student)
         self.stdout.write(f"   Remaining credits: {remaining_credits}")
@@ -127,7 +127,7 @@ class Command(BaseCommand):
         self.stdout.write("\n7. Simulating booking cancellation...")
         refund_success = booking_request.refund_session_credit()
         self.stdout.write(f"   Credit refunded: {refund_success}")
-        
+
         # Check credits after refund
         refunded_credits = BookingRequest.get_user_session_credits(student)
         self.stdout.write(f"   Credits after refund: {refunded_credits}")
@@ -137,7 +137,7 @@ class Command(BaseCommand):
         self.stdout.write("\n8. Testing credit exhaustion...")
         for i in range(bundle.session_count):
             purchased_bundle.use_session()
-            
+
         final_credits = BookingRequest.get_user_session_credits(student)
         can_book_after_exhaustion = BookingRequest.can_user_book(student)
         self.stdout.write(f"   Final credits: {final_credits}")
@@ -149,6 +149,6 @@ class Command(BaseCommand):
         self.stdout.write("\n9. Cleaning up test data...")
         BookingRequest.objects.filter(student=student).delete()
         PurchasedBundle.objects.filter(student=student).delete()
-        
+
         self.stdout.write(self.style.SUCCESS("\n✅ All session credit tests passed!"))
         self.stdout.write("Session credit system is working correctly.")

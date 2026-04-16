@@ -7,92 +7,110 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        // Brand Color - Custom Teal/Emerald
-        brand: {
-          50: '#f0fdf9',
-          100: '#ccfbef',
-          200: '#99f6e0',
-          300: '#5fe9ce',
-          400: '#36a689',  // Main brand color: rgba(54, 166, 137, 1)
-          500: '#2d8b72',
-          600: '#24705c',
-          700: '#1e5a4a',
-          800: '#18453a',
-          900: '#13372e',
-        },
-        // Authentic Arabic Color Palette (softened for a calm UX)
-        arabic: {
-          // softened, calming Arabic-inspired palette (keeps the feel but is easier on the eyes)
-          gold: '#CBB87B',        // softer warm gold for subtle accents
-          red: '#8B2E2E',         // muted burgundy for tempered emphasis
-          sand: '#E8DCC8',        // warm pale sand for backgrounds
-          black: '#111827',       // deep charcoal (less harsh than pure black)
-          green: '#0F6B4A',       // deep but muted green/teal for primary accents
-        },
-        // Primary theme based on softened Arabic gold (calming)
+        // Modern Heritage Palette — Primary: Deep Teal
         primary: {
-          50: '#fdf9ef',
-          100: '#fbf2df',
-          200: '#f6e5bf',
-          300: '#efcf8f',
-          400: '#e7b86a',
-          500: '#CBB87B', // softened Arabic Gold (accent)
-          600: '#b9975f',
-          700: '#947644',
-          800: '#725b34',
-          900: '#574427',
+          50: '#e6f4f5',
+          100: '#c2e4e8',
+          200: '#85c9cf',
+          300: '#47aeb7',
+          400: '#0a979f',
+          500: '#006D77',  // Deep Teal — main buttons, navigation, headings
+          600: '#005e67',
+          700: '#004e57',
+          800: '#003e46',
+          900: '#002e35',
         },
-        // Secondary theme based on muted Arabic red (tempered)
+        brand: {
+          50: '#e6f4f5',
+          100: '#c2e4e8',
+          200: '#85c9cf',
+          300: '#47aeb7',
+          400: '#0a979f',
+          500: '#006D77',
+          600: '#005e67',
+          700: '#004e57',
+          800: '#003e46',
+          900: '#002e35',
+        },
+        // Secondary: Terracotta — CTA buttons, highlights, badges
         secondary: {
-          50: '#fdf6f6',
-          100: '#fbebea',
-          200: '#f6d2d1',
-          300: '#e6a9a8',
-          400: '#c77a79',
-          500: '#8B2E2E', // muted burgundy for emphasis
-          600: '#7a2a2a',
-          700: '#632121',
-          800: '#4f1c1c',
-          900: '#3f1616',
+          50: '#fdf3ef',
+          100: '#fae4d9',
+          200: '#f5c9b3',
+          300: '#efae8d',
+          400: '#e9a283',
+          500: '#E29578',  // Terracotta
+          600: '#d47a5c',
+          700: '#c65f40',
+          800: '#b44430',
+          900: '#922e1e',
         },
-        // Accent theme based on muted green/teal (calming and legible)
+        // Accent: Muted Gold — ratings, progress markers, icons
         accent: {
-          50: '#f3fbf6',
-          100: '#e8f7ee',
-          200: '#cfeedd',
-          300: '#9fd9bb',
-          400: '#54b88c',
-          500: '#0F6B4A', // deep muted green/teal for primary accents
-          600: '#0e5f44',
-          700: '#0c5137',
-          800: '#0b412b',
-          900: '#093521',
+          50: '#fdf8ec',
+          100: '#faf0d5',
+          200: '#f5e1aa',
+          300: '#f0d080',
+          400: '#ebc875',
+          500: '#EDC06A',  // Muted Gold
+          600: '#d4a84e',
+          700: '#b98e38',
+          800: '#9e7325',
+          900: '#835e15',
         },
-        // Sand tones for background elements (warmer, softer)
-        sand: {
-          50: '#fbf7f1',
-          100: '#f8efe4',
-          200: '#f0e6cf',
-          300: '#e7d9b8',
-          400: '#E8DCC8', // warm pale sand
-          500: '#dbc8aa',
-          600: '#c9b18c',
-          700: '#b39973',
-          800: '#8f7356',
-          900: '#6f5641',
+        // Success: Sage Green
+        success: {
+          50: '#eff4ee',
+          100: '#d5e4d2',
+          200: '#aac9a5',
+          300: '#88b482',
+          400: '#769656',  // Sage Green
+          500: '#618048',
+          600: '#4d6a3a',
+          700: '#3a532c',
+          800: '#273c1e',
+          900: '#142610',
         },
-        // Enhanced neutrals with deep charcoal for text
+        // Error: Soft Brick Red (Terracotta family)
+        error: {
+          50: '#fdf0f0',
+          100: '#fadada',
+          200: '#f4b5b5',
+          300: '#de8f8f',
+          400: '#C96E6E',  // Soft brick red
+          500: '#b85a5a',
+          600: '#a04646',
+          700: '#883232',
+          800: '#702020',
+          900: '#580f0f',
+        },
+        // Background: Soft Cream
+        background: {
+          DEFAULT: '#F8F5F0',  // Soft Cream — main background
+          card: '#FFFFFF',     // Card background
+        },
+        // Border color
+        border: {
+          DEFAULT: '#E5E0D8',  // Warm border matching cream background
+        },
+        // Text colors
+        text: {
+          primary: '#2B2D42',    // Charcoal — primary body text
+          secondary: '#5a5c70',  // Lighter charcoal — secondary text
+          muted: '#9a9baa',      // Muted text
+        },
+        // Keeping neutral palette for utility
         neutral: {
-          50: '#fbfbfb',
-          100: '#f6f7f8',
-          200: '#eceef0',
-          300: '#dfe3e6',
-          400: '#b9bdc2',
-          500: '#8f9499',
-          600: '#656b71',
-          700: '#3f454b',
-          800: '#111827', // deep charcoal for text
-          900: '#0b0f14',
+          50: '#F8FAFC',
+          100: '#f1f5f9',
+          200: '#e2e8f0',
+          300: '#cbd5e1',
+          400: '#94a3b8',
+          500: '#64748b',
+          600: '#475569',
+          700: '#334155',
+          800: '#1e293b',
+          900: '#0f172a',
         }
       },
       fontFamily: {
@@ -238,18 +256,19 @@ module.exports = {
         'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
         'gradient-conic': 'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
         'arabic-pattern': "url('/images/arabic-pattern.svg')",
-        'hero-gradient': 'linear-gradient(135deg, #fbf7f1 0%, #fbf2e6 50%, #E8DCC8 100%)',
-        'gold-gradient': 'linear-gradient(135deg, #CBB87B 0%, #e0c27f 50%, #d4a55a 100%)',
-        'sand-gradient': 'linear-gradient(135deg, #fbf7f1 0%, #E8DCC8 50%, #dbc8aa 100%)',
-        'arabic-luxury': 'linear-gradient(135deg, #111827 0%, #CBB87B 50%, #8B2E2E 100%)',
+        'hero-gradient': 'linear-gradient(135deg, #F8F5F0 0%, #e8f4f5 50%, #c2e4e8 100%)',
+        'teal-gradient': 'linear-gradient(135deg, #006D77 0%, #0a979f 50%, #47aeb7 100%)',
+        'gold-gradient': 'linear-gradient(135deg, #EDC06A 0%, #f0d080 50%, #d4a84e 100%)',
+        'terracotta-gradient': 'linear-gradient(135deg, #E29578 0%, #efae8d 50%, #d47a5c 100%)',
+        'arabic-heritage': 'linear-gradient(135deg, #006D77 0%, #EDC06A 50%, #E29578 100%)',
       },
       boxShadow: {
         'soft': '0 2px 15px -3px rgba(0, 0, 0, 0.07), 0 10px 20px -2px rgba(0, 0, 0, 0.04)',
         'strong': '0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
-        'glow': '0 0 20px rgba(203, 184, 123, 0.18)', // softened gold glow
-        'glow-lg': '0 0 30px rgba(203, 184, 123, 0.22)',
-        'glow-red': '0 0 18px rgba(139, 46, 46, 0.16)', // muted red glow
-        'glow-green': '0 0 18px rgba(15, 107, 74, 0.14)', // muted green glow
+        'glow': '0 0 20px rgba(237, 192, 106, 0.22)', // muted gold glow
+        'glow-lg': '0 0 30px rgba(237, 192, 106, 0.28)',
+        'glow-teal': '0 0 20px rgba(0, 109, 119, 0.20)', // deep teal glow
+        'glow-terracotta': '0 0 18px rgba(226, 149, 120, 0.22)', // terracotta glow
         'inner-soft': 'inset 0 2px 4px 0 rgba(0, 0, 0, 0.06)',
         'arabic-luxury': '0 8px 32px rgba(17, 24, 39, 0.08), 0 4px 16px rgba(203, 184, 123, 0.06)',
       },

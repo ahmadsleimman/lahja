@@ -1,11 +1,11 @@
-import React from 'react';
-import { useState } from 'react';
-import { format, parseISO } from 'date-fns';
-import { BookingService } from '../services/apiService';
+﻿import { parseISO } from 'date-fns';
 import { formatInTimeZone } from 'date-fns-tz';
+import React, { useState } from 'react';
 
 interface BookTutorModalProps {
   onClose: () => void;
+  preSelectedTeacherId?: number | null;
+  dialectId?: number | null;
 }
 
 interface Tutor {
@@ -25,62 +25,74 @@ interface Tutor {
   }[];
 }
 
-export const BookTutorModal: React.FC<BookTutorModalProps> = ({ onClose }): JSX.Element => {
+export const BookTutorModal: React.FC<BookTutorModalProps> = ({ onClose, preSelectedTeacherId, dialectId }): JSX.Element => {
   const [selectedTutor, setSelectedTutor] = useState<Tutor | null>(null);
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
-  const [step, setStep] = useState<'tutor' | 'datetime' | 'confirmation'>('tutor');
+  const [step, setStep] = useState<'tutor' | 'datetime' | 'confirmation'>(preSelectedTeacherId ? 'datetime' : 'tutor');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [tutors, setTutors] = useState<Tutor[]>([]);
+  const [availableSlots, setAvailableSlots] = useState<any[]>([]);
 
-  // Mock data - replace with API call
-  const tutors: Tutor[] = [
-    {
-      id: '1',
-      name: 'Ahmed Hassan',
-      specialties: ['MSA', 'Egyptian Arabic'],
-      yearsExperience: 5,
-      rating: 4.9,
-      bio: 'Native Arabic speaker with 5 years of teaching experience. Specializes in Modern Standard Arabic and Egyptian dialect.',
-      timeZone: 'Africa/Cairo',
-      hourlyRate: 30,
-      languages: ['Arabic', 'English'],
-      availability: [
-        {
-          date: '2025-10-31',
-          slots: ['09:00', '10:00', '14:00', '15:00']
-        },
-        {
-          date: '2025-11-01',
-          slots: ['09:00', '10:00', '11:00', '14:00']
+  // Fetch tutors on mount, filtered by dialect if provided
+  React.useEffect(() => {
+    const fetchTutors = async () => {
+      try {
+        const url = dialectId
+          ? `http://localhost:8000/api/lahja/teachers/?dialect=${dialectId}`
+          : 'http://localhost:8000/api/lahja/teachers/';
+
+        const response = await fetch(url, {
+          headers: {
+            'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+          },
+        });
+
+        if (response.ok) {
+          const data = await response.json();
+          const teachersList = Array.isArray(data) ? data : data.results || [];
+          setTutors(teachersList);
+
+          // Auto-select teacher if preSelectedTeacherId is provided
+          if (preSelectedTeacherId) {
+            const preSelected = teachersList.find((t: any) => t.id === preSelectedTeacherId);
+            if (preSelected) {
+              setSelectedTutor(preSelected);
+              // Fetch availability immediately for pre-selected teacher
+              fetchTeacherAvailability(preSelected.id);
+            }
+          }
         }
-      ]
-    },
-    {
-      id: '2',
-      name: 'Fatima Al-Sayed',
-      specialties: ['Levantine Arabic', 'Business Arabic'],
-      yearsExperience: 7,
-      rating: 4.8,
-      bio: 'Expert in Levantine dialect and Business Arabic. Certified language instructor with extensive experience.',
-      timeZone: 'Asia/Beirut',
-      hourlyRate: 35,
-      languages: ['Arabic', 'English', 'French'],
-      availability: [
-        {
-          date: '2025-10-31',
-          slots: ['11:00', '12:00', '16:00', '17:00']
+      } catch (err) {
+        console.error('Error fetching tutors:', err);
+      }
+    };
+
+    fetchTutors();
+  }, [preSelectedTeacherId, dialectId]);
+
+  const fetchTeacherAvailability = async (teacherId: number) => {
+    try {
+      const response = await fetch(`http://localhost:8000/api/lahja/teachers/${teacherId}/availability/`, {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
         },
-        {
-          date: '2025-11-01',
-          slots: ['10:00', '11:00', '15:00', '16:00']
-        }
-      ]
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        console.log('Fetched availability:', data);
+        setAvailableSlots(data);
+      }
+    } catch (err) {
+      console.error('Error fetching availability:', err);
     }
-  ];
+  };
 
   const handleTutorSelect = (tutor: Tutor) => {
     setSelectedTutor(tutor);
+    fetchTeacherAvailability(tutor.id);
     setStep('datetime');
   };
 
@@ -90,32 +102,98 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({ onClose }): JSX.
 
   const handleTimeSelect = (time: string) => {
     setSelectedTime(time);
-    setStep('confirmation');
+    // Book immediately when time is selected
+    handleConfirm(time);
   };
 
-  const handleConfirm = async () => {
-    if (!selectedTutor || !selectedDate || !selectedTime) return;
+  const handleConfirm = async (timeSlot?: string) => {
+    const time = timeSlot || selectedTime;
+    if (!selectedTutor || !selectedDate || !time) return;
 
     setError(null);
     setIsLoading(true);
 
     try {
-      const bookingData = {
-        tutor_id: selectedTutor.id,
+      // Get StudentDialect ID
+      const dialectResponse = await fetch('http://localhost:8000/api/tutoring/my-dialects/', {
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+        },
+      });
+
+      if (!dialectResponse.ok) {
+        throw new Error('Failed to fetch student dialect information');
+      }
+
+      const dialectData = await dialectResponse.json();
+      const dialects = Array.isArray(dialectData) ? dialectData : dialectData.results || [];
+
+      // Find the StudentDialect for this teacher
+      const studentDialect = dialects.find((d: any) =>
+        d.teacher.id === selectedTutor.id || d.teacher_id === selectedTutor.id
+      );
+
+      if (!studentDialect) {
+        throw new Error('No dialect relationship found with this teacher. Please contact support.');
+      }
+
+      // Create session
+      const sessionData = {
+        name: `Arabic Learning Session`,
+        description: `${dialects[0].dialect.name} session with ${selectedTutor.name}`,
+        dialect: studentDialect.id,
+        session_type: 'conversation', // Default to conversation
+        status: 'scheduled',
         date: selectedDate,
-        time: selectedTime,
-        duration: 60 // Default duration in minutes
+        start_time: time,
+        end_time: calculateEndTime(time, 60),
+        duration_minutes: 60,
+        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        google_meet: '',
+        price: '0.00',
+        currency: 'USD',
       };
-      
-      await BookingService.createBooking(bookingData);
+
+      const response = await fetch('http://localhost:8000/api/lahja/sessions/', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(sessionData),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.detail || 'Failed to create session');
+      }
+
+      // Deduct session from bundle
+      await fetch('http://localhost:8000/api/subscriptions/session-bundles/use-session/', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('access_token')}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      // Show success and close modal
+      alert('Session booked successfully! Check "My Sessions" to see your upcoming sessions.');
       onClose();
-      // Optional: You can dispatch an action to update the global state or show a success toast
     } catch (error) {
       console.error('Error booking session:', error);
       setError(error instanceof Error ? error.message : 'Failed to book the session. Please try again.');
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const calculateEndTime = (startTime: string, durationMinutes: number) => {
+    const [hours, minutes] = startTime.split(':').map(Number);
+    const totalMinutes = hours * 60 + minutes + durationMinutes;
+    const endHours = Math.floor(totalMinutes / 60) % 24;
+    const endMinutes = totalMinutes % 60;
+    return `${String(endHours).padStart(2, '0')}:${String(endMinutes).padStart(2, '0')}`;
   };
 
   const formatDateTime = (date: string, time: string, timeZone: string) => {
@@ -138,7 +216,7 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({ onClose }): JSX.
               onClick={onClose}
               className="text-gray-400 hover:text-gray-500"
             >
-              <span className="text-2xl">×</span>
+              <span className="text-2xl">Ã—</span>
             </button>
           </div>
         </div>
@@ -162,31 +240,35 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({ onClose }): JSX.
                           className="w-16 h-16 rounded-full object-cover"
                         />
                       ) : (
-                        <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600 text-xl font-semibold">
-                          {tutor.name.split(' ').map(n => n[0]).join('')}
+                        <div className="w-16 h-16 rounded-full bg-primary-100 flex items-center justify-center text-primary-600 text-xl font-semibold">
+                          {tutor.name ? tutor.name.split(' ').map(n => n[0]).join('') : '??'}
                         </div>
                       )}
                     </div>
                     <div className="ml-4 flex-1">
                       <div className="flex items-center justify-between">
                         <h3 className="text-lg font-semibold text-gray-900">{tutor.name}</h3>
-                        <span className="text-emerald-600 font-semibold">\${tutor.hourlyRate}/hr</span>
+                        <span className="text-primary-600 font-semibold">\${tutor.hourlyRate}/hr</span>
                       </div>
                       <div className="mt-1 flex items-center">
-                        <span className="text-yellow-400">★</span>
+                        <span className="text-yellow-400">â˜…</span>
                         <span className="ml-1 text-sm text-gray-600">{tutor.rating}</span>
-                        <span className="mx-2 text-gray-300">•</span>
+                        <span className="mx-2 text-gray-300">â€¢</span>
                         <span className="text-sm text-gray-600">{tutor.yearsExperience} years experience</span>
                       </div>
                       <div className="mt-2 flex flex-wrap gap-2">
-                        {tutor.specialties.map((specialty, index) => (
-                          <span
-                            key={index}
-                            className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800"
-                          >
-                            {specialty}
-                          </span>
-                        ))}
+                        {tutor.specialties && tutor.specialties.length > 0 ? (
+                          tutor.specialties.map((specialty, index) => (
+                            <span
+                              key={index}
+                              className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-primary-100 text-primary-800"
+                            >
+                              {specialty}
+                            </span>
+                          ))
+                        ) : (
+                          <span className="text-xs text-gray-500">No specialties listed</span>
+                        )}
                       </div>
                       <p className="mt-2 text-sm text-gray-600">{tutor.bio}</p>
                     </div>
@@ -198,41 +280,119 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({ onClose }): JSX.
 
           {step === 'datetime' && selectedTutor && (
             <div>
+              {/* Teacher Info */}
+              <div className="mb-6 p-4 bg-gray-50 rounded-lg flex items-center">
+                <div className="flex-shrink-0">
+                  {selectedTutor.avatarUrl ? (
+                    <img
+                      src={selectedTutor.avatarUrl}
+                      alt={selectedTutor.name}
+                      className="w-12 h-12 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-12 h-12 rounded-full bg-primary-100 flex items-center justify-center text-primary-600 font-semibold">
+                      {selectedTutor.name ? selectedTutor.name.split(' ').map((n: string) => n[0]).join('') : '??'}
+                    </div>
+                  )}
+                </div>
+                <div className="ml-3">
+                  <h3 className="font-semibold text-gray-900">{selectedTutor.name}</h3>
+                  <p className="text-sm text-gray-600">{selectedTutor.specialties?.join(', ')}</p>
+                </div>
+              </div>
+
               <div className="mb-6">
                 <h3 className="text-lg font-semibold mb-4">Select a Date</h3>
                 <div className="grid grid-cols-2 gap-4">
-                  {selectedTutor.availability.map((day) => (
-                    <button
-                      key={day.date}
-                      onClick={() => handleDateSelect(day.date)}
-                      className={`p-4 rounded-lg border ${
-                        selectedDate === day.date
-                          ? 'border-emerald-500 bg-emerald-50'
-                          : 'border-gray-200 hover:border-emerald-200'
-                      }`}
-                    >
-                      {format(parseISO(day.date), 'MMMM d, yyyy')}
-                    </button>
-                  ))}
+                  {/* Generate next 14 days that have availability */}
+                  {Array.from({ length: 14 }, (_, i) => {
+                    const date = new Date();
+                    date.setDate(date.getDate() + i + 1);
+                    const dateString = date.toISOString().split('T')[0];
+                    const dayOfWeek = date.getDay(); // 0 = Sunday, 1 = Monday, etc.
+                    const adjustedDay = dayOfWeek === 0 ? 7 : dayOfWeek; // Convert to 1-7 (Mon-Sun)
+
+                    // Check if teacher has availability on this day
+                    const hasAvailability = availableSlots.some((slot: any) => slot.day === adjustedDay);
+
+                    if (!hasAvailability) return null;
+
+                    return (
+                      <button
+                        key={dateString}
+                        onClick={() => handleDateSelect(dateString)}
+                        className={`p-4 rounded-lg border transition-colors ${selectedDate === dateString
+                          ? 'border-primary-500 bg-primary-50'
+                          : 'border-gray-200 hover:border-primary-200'
+                          }`}
+                      >
+                        <div className="font-medium">
+                          {date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
               {selectedDate && (
                 <div>
                   <h3 className="text-lg font-semibold mb-4">Select a Time</h3>
-                  <div className="grid grid-cols-3 gap-4">
-                    {selectedTutor?.availability
-                      .find((day) => day.date === selectedDate)
-                      ?.slots.map((time) => (
-                        <button
-                          key={time}
-                          onClick={() => handleTimeSelect(time)}
-                          className="p-3 rounded-lg border border-gray-200 hover:border-emerald-200"
-                        >
-                          {time}
-                        </button>
-                      ))}
-                  </div>
+                  {isLoading ? (
+                    <div className="text-center py-8 text-gray-500">Loading available times...</div>
+                  ) : (
+                    <div className="grid grid-cols-3 gap-3">
+                      {/* Generate time slots based on availability */}
+                      {(() => {
+                        const date = new Date(selectedDate + 'T00:00:00');
+                        const dayOfWeek = date.getDay();
+                        const adjustedDay = dayOfWeek === 0 ? 7 : dayOfWeek;
+
+                        // Find availability for this day
+                        const dayAvailability = availableSlots.filter((slot: any) => slot.day === adjustedDay);
+
+                        if (dayAvailability.length === 0) {
+                          return <div className="col-span-3 text-center text-gray-500">No time slots available</div>;
+                        }
+
+                        // Generate time slots for each availability period
+                        const timeSlots: string[] = [];
+                        dayAvailability.forEach((availability: any) => {
+                          if (!availability.start_time || !availability.end_time) {
+                            console.warn('Invalid availability slot:', availability);
+                            return;
+                          }
+
+                          const startHour = parseInt(availability.start_time.split(':')[0]);
+                          const endHour = parseInt(availability.end_time.split(':')[0]);
+
+                          for (let hour = startHour; hour < endHour; hour++) {
+                            timeSlots.push(`${hour.toString().padStart(2, '0')}:00`);
+                          }
+                        });
+
+                        return timeSlots.map((time) => (
+                          <button
+                            key={time}
+                            onClick={() => handleTimeSelect(time)}
+                            className="p-3 rounded-lg border border-gray-200 hover:border-primary-500 hover:bg-primary-50 transition-colors text-sm font-medium"
+                          >
+                            {new Date(`2000-01-01T${time}`).toLocaleTimeString('en-US', {
+                              hour: 'numeric',
+                              minute: '2-digit',
+                              hour12: true
+                            })}
+                          </button>
+                        ));
+                      })()}
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {error && (
+                <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+                  {error}
                 </div>
               )}
             </div>
@@ -240,7 +400,7 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({ onClose }): JSX.
 
           {step === 'confirmation' && selectedTutor && selectedDate && selectedTime && (
             <div>
-              <div className="bg-emerald-50 border border-emerald-100 rounded-lg p-6 mb-6">
+              <div className="bg-primary-50 border border-primary-100 rounded-lg p-6 mb-6">
                 <h3 className="text-lg font-semibold mb-4">Booking Summary</h3>
                 <dl className="space-y-3">
                   <div className="flex justify-between">
@@ -273,9 +433,8 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({ onClose }): JSX.
                 <button
                   onClick={handleConfirm}
                   disabled={isLoading}
-                  className={`w-full bg-emerald-600 text-white py-3 px-4 rounded-lg hover:bg-emerald-700 transition-colors font-medium ${
-                    isLoading ? 'opacity-50 cursor-not-allowed' : ''
-                  }`}
+                  className={`w-full bg-primary-600 text-white py-3 px-4 rounded-lg hover:bg-primary-700 transition-colors font-medium ${isLoading ? 'opacity-50 cursor-not-allowed' : ''
+                    }`}
                 >
                   {isLoading ? (
                     <span className="flex items-center justify-center">
@@ -299,9 +458,9 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({ onClose }): JSX.
           <div className="p-6 border-t border-gray-200">
             <button
               onClick={() => setStep(step === 'confirmation' ? 'datetime' : 'tutor')}
-              className="text-emerald-600 hover:text-emerald-700 font-medium"
+              className="text-primary-600 hover:text-primary-700 font-medium"
             >
-              ← Back
+              â† Back
             </button>
           </div>
         )}
@@ -309,3 +468,4 @@ export const BookTutorModal: React.FC<BookTutorModalProps> = ({ onClose }): JSX.
     </div>
   );
 };
+

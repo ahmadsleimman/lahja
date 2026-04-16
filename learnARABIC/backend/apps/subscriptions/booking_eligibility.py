@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 from django.db import models
 from django.db.models import Sum, Q
 
-from apps.courses.models import SessionBundle, PurchasedBundle
+from apps.lahja.models import SessionBundle, PurchasedBundle
 from apps.tutoring.models import BookingRequest
 from apps.users.models import TutorProfile
 from utils.api_responses import APIResponse
@@ -25,7 +25,7 @@ def check_booking_eligibility(request):
     Returns eligibility status, available credits, and suggested bundles if needed
     """
     user = request.user
-    
+
     try:
         # Get user's active session bundles
         active_bundles = PurchasedBundle.objects.filter(
@@ -33,19 +33,19 @@ def check_booking_eligibility(request):
             status='active',
             expiry_date__gt=timezone.now()
         ).select_related('bundle')
-        
+
         # Calculate total available session credits
         total_credits = sum(bundle.sessions_remaining for bundle in active_bundles)
-        
+
         # Check if user has any credits
         can_book = total_credits > 0
-        
+
         response_data = {
             'can_book': can_book,
             'total_credits': total_credits,
             'active_bundles': []
         }
-        
+
         # Add active bundles info
         for bundle in active_bundles:
             response_data['active_bundles'].append({
@@ -55,7 +55,7 @@ def check_booking_eligibility(request):
                 'expiry_date': bundle.expiry_date.isoformat(),
                 'bundle_type': bundle.bundle.bundle_type
             })
-        
+
         if can_book:
             response_data['message'] = f'You have {total_credits} session credits available for booking.'
             return APIResponse.success(
@@ -67,10 +67,10 @@ def check_booking_eligibility(request):
             suggested_bundles = SessionBundle.objects.filter(
                 is_active=True
             ).order_by('price')[:3]
-            
+
             response_data['message'] = 'You need to purchase a session bundle to book tutoring sessions.'
             response_data['suggested_bundles'] = []
-            
+
             for bundle in suggested_bundles:
                 response_data['suggested_bundles'].append({
                     'id': bundle.id,
@@ -81,13 +81,13 @@ def check_booking_eligibility(request):
                     'validity_days': bundle.validity_days,
                     'description': bundle.description
                 })
-            
+
             return APIResponse.error(
                 message='No session credits available',
                 data=response_data,
                 status_code=status.HTTP_402_PAYMENT_REQUIRED
             )
-    
+
     except Exception as e:
         return APIResponse.server_error(
             message='Error checking booking eligibility',
@@ -105,13 +105,13 @@ def validate_booking_request(request):
     tutor_id = request.data.get('tutor_id')
     session_date = request.data.get('preferred_date')
     session_time = request.data.get('preferred_time')
-    
+
     try:
         # Check if user has session credits
         eligibility_response = check_booking_eligibility(request)
         if eligibility_response.status_code != 200:
             return eligibility_response
-        
+
         # Check if tutor exists and is available
         try:
             tutor = TutorProfile.objects.get(id=tutor_id, is_available=True)
@@ -119,10 +119,10 @@ def validate_booking_request(request):
             return APIResponse.not_found(
                 message='Tutor not found or not available'
             )
-        
+
         # Check for scheduling conflicts
         preferred_datetime = datetime.strptime(f"{session_date} {session_time}", "%Y-%m-%d %H:%M")
-        
+
         # Check if tutor has conflicting bookings
         conflicting_bookings = BookingRequest.objects.filter(
             tutor=tutor,
@@ -130,20 +130,20 @@ def validate_booking_request(request):
             preferred_time=session_time,
             status__in=['pending', 'accepted']
         )
-        
+
         if conflicting_bookings.exists():
             return APIResponse.validation_error(
                 message='This time slot is already booked',
                 errors={'time_slot': 'Selected time is not available'}
             )
-        
+
         # Check if it's not in the past
         if preferred_datetime < datetime.now():
             return APIResponse.validation_error(
                 message='Cannot book sessions in the past',
                 errors={'preferred_date': 'Date must be in the future'}
             )
-        
+
         return APIResponse.success(
             message='Booking request is valid',
             data={
@@ -160,7 +160,7 @@ def validate_booking_request(request):
                 }
             }
         )
-    
+
     except Exception as e:
         return APIResponse.server_error(
             message='Error validating booking request',
@@ -175,7 +175,7 @@ def get_user_booking_summary(request):
     Get comprehensive booking summary for user dashboard
     """
     user = request.user
-    
+
     try:
         # Get session credits
         active_bundles = PurchasedBundle.objects.filter(
@@ -183,26 +183,26 @@ def get_user_booking_summary(request):
             status='active',
             expiry_date__gt=timezone.now()
         ).select_related('bundle')
-        
+
         total_credits = sum(bundle.sessions_remaining for bundle in active_bundles)
-        
+
         # Get recent bookings
         recent_bookings = BookingRequest.objects.filter(
             student=user
         ).select_related('tutor__user').order_by('-created_at')[:5]
-        
+
         # Get pending bookings
         pending_bookings = BookingRequest.objects.filter(
             student=user,
             status='pending'
         ).count()
-        
+
         # Get completed sessions count
         completed_sessions = BookingRequest.objects.filter(
             student=user,
             status='completed'
         ).count()
-        
+
         booking_summary = {
             'session_credits': {
                 'total_available': total_credits,
@@ -216,7 +216,7 @@ def get_user_booking_summary(request):
             },
             'recent_bookings': []
         }
-        
+
         # Add recent bookings details
         for booking in recent_bookings:
             booking_summary['recent_bookings'].append({
@@ -228,12 +228,12 @@ def get_user_booking_summary(request):
                 'status': booking.get_status_display(),
                 'created_at': booking.created_at.isoformat()
             })
-        
+
         return APIResponse.success(
             data=booking_summary,
             message='Booking summary retrieved successfully'
         )
-    
+
     except Exception as e:
         return APIResponse.server_error(
             message='Error retrieving booking summary',
@@ -248,13 +248,13 @@ def create_booking_request(request):
     Create a new booking request (only if user has credits)
     """
     user = request.user
-    
+
     try:
         # First validate the booking
         validation_response = validate_booking_request(request)
         if validation_response.status_code != 200:
             return validation_response
-        
+
         # Get the best available bundle for this user
         active_bundle = PurchasedBundle.objects.filter(
             student=user,
@@ -262,15 +262,15 @@ def create_booking_request(request):
             sessions_remaining__gt=0,
             expiry_date__gt=timezone.now()
         ).order_by('expiry_date').first()  # Use bundle expiring soonest first
-        
+
         if not active_bundle:
             return APIResponse.payment_required(
                 message='No active session credits available. Please purchase a session bundle.'
             )
-        
+
         # Get tutor
         tutor = TutorProfile.objects.get(id=request.data.get('tutor_id'))
-        
+
         # Create booking request
         booking_data = {
             'student': user,
@@ -285,13 +285,13 @@ def create_booking_request(request):
             'uses_session_credit': True,
             'student_level': user.arabic_level if hasattr(user, 'arabic_level') else 'A1'
         }
-        
+
         booking_request = BookingRequest.objects.create(**booking_data)
-        
+
         # Deduct session credit (reserve it for this booking)
         active_bundle.sessions_remaining -= 1
         active_bundle.save()
-        
+
         return APIResponse.success(
             data={
                 'booking_id': str(booking_request.id),
@@ -303,7 +303,7 @@ def create_booking_request(request):
             },
             message='Booking request created successfully. Waiting for tutor confirmation.'
         )
-    
+
     except Exception as e:
         return APIResponse.server_error(
             message='Error creating booking request',

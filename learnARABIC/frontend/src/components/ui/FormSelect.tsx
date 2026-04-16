@@ -1,4 +1,4 @@
-import React, { forwardRef } from 'react';
+﻿import React, { forwardRef } from 'react';
 
 export interface FormSelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
   label?: string;
@@ -26,7 +26,7 @@ const FormSelect = forwardRef<HTMLSelectElement, FormSelectProps>(({
   
   const baseClasses = `
     w-full px-4 py-3 pr-10 text-gray-900 transition-colors duration-200 appearance-none
-    ${error ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-emerald-500 focus:border-emerald-500'}
+    ${error ? 'border-red-300 focus:ring-red-500 focus:border-red-500' : 'border-gray-300 focus:ring-primary-500 focus:border-primary-500'}
     ${fullWidth ? 'w-full' : ''}
   `;
 
@@ -88,3 +88,4 @@ const FormSelect = forwardRef<HTMLSelectElement, FormSelectProps>(({
 FormSelect.displayName = 'FormSelect';
 
 export default FormSelect;
+

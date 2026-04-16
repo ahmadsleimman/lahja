@@ -1,668 +1,597 @@
-import React, { useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { apiEndpoints } from '../config/apiEndpoints';
 import { useAuth } from '../contexts/AuthContext';
-import {
-  UserCircleIcon,
-  AcademicCapIcon,
-  DocumentTextIcon,
-  CalendarDaysIcon,
-  CheckCircleIcon,
-  ChevronRightIcon,
-  StarIcon,
-  GlobeAltIcon,
-  ChatBubbleLeftRightIcon,
-  CurrencyDollarIcon,
-  ClockIcon,
-  BookOpenIcon,
-} from '@heroicons/react/24/outline';
-import {
-  CheckCircleIcon as CheckCircleSolidIcon,
-} from '@heroicons/react/24/solid';
-import toast from 'react-hot-toast';
 
-interface TutorApplication {
-  // Personal Information
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  country: string;
-  city: string;
-  dateOfBirth: string;
-  
-  // Professional Information
-  nativeLanguage: string;
-  teachingLanguages: string[];
-  educationLevel: string;
-  teachingExperience: string;
-  certifications: string[];
-  
-  // Teaching Preferences
-  specialties: string[];
-  availableHours: string;
-  hourlyRate: string;
-  
-  // Documents
-  resume: File | null;
-  certificates: File[];
-  videoIntroduction: File | null;
-  
-  // Interview
-  preferredInterviewTime: string;
-  interviewNotes: string;
+//  Types
+
+interface Dialect {
+  id: number;
+  name: string;
+  code: string;
 }
 
+interface AvailabilitySlot {
+  day_of_week: number;
+  start_time: string;
+  end_time: string;
+}
+
+const DAY_NAMES = [
+  'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday',
+];
+
+const LEVEL_OPTIONS = [
+  { value: 'native', label: 'Native Speaker' },
+  { value: 'fluent', label: 'Fluent' },
+  { value: 'advanced', label: 'Advanced' },
+  { value: 'intermediate', label: 'Intermediate' },
+];
+
+//  Helpers
+
+function authHeaders(): Record<string, string> {
+  const token = localStorage.getItem('access_token');
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+//  Shared styles
+
+const labelStyle: React.CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: 6,
+  fontWeight: 600,
+  color: '#333',
+  fontSize: 14,
+};
+
+const inputStyle: React.CSSProperties = {
+  padding: '10px 14px',
+  borderRadius: 8,
+  border: '1px solid #d0d0d0',
+  fontSize: 15,
+  outline: 'none',
+  width: '100%',
+  boxSizing: 'border-box' as const,
+};
+
+const btnStyle: React.CSSProperties = {
+  padding: '11px 28px',
+  background: '#006D77',
+  color: '#fff',
+  border: 'none',
+  borderRadius: 8,
+  fontWeight: 700,
+  fontSize: 15,
+  cursor: 'pointer',
+};
+
+//  Step 1
+
+interface Step1Props {
+  bio: string;
+  phone: string;
+  country: string;
+  onChange: (f: 'bio' | 'phone' | 'country', v: string) => void;
+}
+
+const Step1PersonalInfo: React.FC<Step1Props> = ({ bio, phone, country, onChange }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <h2 style={{ color: '#006D77', margin: 0 }}>Step 1  Personal Info</h2>
+    <p style={{ color: '#555', marginTop: 4 }}>Tell students a bit about yourself.</p>
+
+    <label style={labelStyle}>
+      Bio <span style={{ color: '#e74c3c' }}>*</span>
+      <textarea
+        value={bio}
+        onChange={e => onChange('bio', e.target.value)}
+        rows={5}
+        placeholder="Describe your background, teaching style, and experience"
+        style={{ ...inputStyle, resize: 'vertical' }}
+        required
+      />
+    </label>
+
+    <label style={labelStyle}>
+      Phone Number
+      <input
+        type="tel"
+        value={phone}
+        onChange={e => onChange('phone', e.target.value)}
+        placeholder="+1 555 000 0000"
+        style={inputStyle}
+      />
+    </label>
+
+    <label style={labelStyle}>
+      Country
+      <input
+        type="text"
+        value={country}
+        onChange={e => onChange('country', e.target.value)}
+        placeholder="e.g. Egypt"
+        style={inputStyle}
+      />
+    </label>
+  </div>
+);
+
+//  Step 2
+
+interface Step2Props {
+  dialects: Dialect[];
+  selectedDialects: number[];
+  level: string;
+  hourlyPrice: string;
+  onToggleDialect: (id: number) => void;
+  onChange: (field: 'level' | 'hourlyPrice', value: string) => void;
+}
+
+const Step2TeachingProfile: React.FC<Step2Props> = ({
+  dialects, selectedDialects, level, hourlyPrice, onToggleDialect, onChange,
+}) => (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <h2 style={{ color: '#006D77', margin: 0 }}>Step 2  Teaching Profile</h2>
+    <p style={{ color: '#555', marginTop: 4 }}>Choose your dialects, proficiency level, and rate.</p>
+
+    <div>
+      <p style={{ ...labelStyle, marginBottom: 8 }}>
+        Dialects you can teach <span style={{ color: '#e74c3c' }}>*</span>
+      </p>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+        {dialects.map(d => {
+          const selected = selectedDialects.includes(d.id);
+          return (
+            <button
+              key={d.id}
+              type="button"
+              onClick={() => onToggleDialect(d.id)}
+              style={{
+                padding: '8px 16px',
+                borderRadius: 20,
+                border: `2px solid ${selected ? '#006D77' : '#ddd'}`,
+                background: selected ? '#006D77' : '#fff',
+                color: selected ? '#fff' : '#333',
+                cursor: 'pointer',
+                fontWeight: 500,
+                transition: 'all 0.2s',
+              }}
+            >
+              {d.name}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+
+    <label style={labelStyle}>
+      Your Level <span style={{ color: '#e74c3c' }}>*</span>
+      <select
+        value={level}
+        onChange={e => onChange('level', e.target.value)}
+        style={inputStyle}
+        required
+      >
+        <option value="">-- Select level --</option>
+        {LEVEL_OPTIONS.map(o => (
+          <option key={o.value} value={o.value}>{o.label}</option>
+        ))}
+      </select>
+    </label>
+
+    <label style={labelStyle}>
+      Hourly Rate (USD) <span style={{ color: '#e74c3c' }}>*</span>
+      <input
+        type="number"
+        min={0}
+        step={0.01}
+        value={hourlyPrice}
+        onChange={e => onChange('hourlyPrice', e.target.value)}
+        placeholder="e.g. 25"
+        style={inputStyle}
+        required
+      />
+    </label>
+  </div>
+);
+
+//  Step 3
+
+interface Step3Props {
+  cvFile: File | null;
+  onChange: (file: File | null) => void;
+}
+
+const Step3CVUpload: React.FC<Step3Props> = ({ cvFile, onChange }) => (
+  <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+    <h2 style={{ color: '#006D77', margin: 0 }}>Step 3  Upload Your CV</h2>
+    <p style={{ color: '#555', marginTop: 4 }}>
+      Upload a PDF or Word document. Max size: 5 MB.
+    </p>
+
+    <label
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        border: '2px dashed #006D77',
+        borderRadius: 12,
+        padding: 40,
+        cursor: 'pointer',
+        background: '#f0f9fa',
+      }}
+    >
+      <input
+        type="file"
+        accept=".pdf,.doc,.docx"
+        style={{ display: 'none' }}
+        onChange={e => onChange(e.target.files?.[0] ?? null)}
+      />
+      <span style={{ fontSize: 40 }}></span>
+      <span style={{ marginTop: 12, color: '#006D77', fontWeight: 600 }}>
+        {cvFile ? cvFile.name : 'Click to select a file'}
+      </span>
+      {!cvFile && (
+        <span style={{ color: '#999', fontSize: 13, marginTop: 4 }}>
+          PDF, DOC or DOCX  max 5 MB
+        </span>
+      )}
+    </label>
+
+    {cvFile && (
+      <button
+        type="button"
+        onClick={() => onChange(null)}
+        style={{ ...btnStyle, background: '#e74c3c', alignSelf: 'flex-start' }}
+      >
+        Remove file
+      </button>
+    )}
+  </div>
+);
+
+//  Step 4
+
+interface Step4Props {
+  slots: AvailabilitySlot[];
+  onAdd: (slot: AvailabilitySlot) => void;
+  onRemove: (index: number) => void;
+}
+
+const Step4Availability: React.FC<Step4Props> = ({ slots, onAdd, onRemove }) => {
+  const [day, setDay] = useState<number>(0);
+  const [startTime, setStartTime] = useState('09:00');
+  const [endTime, setEndTime] = useState('10:00');
+  const [error, setError] = useState('');
+
+  const handleAdd = () => {
+    if (!startTime || !endTime) { setError('Please fill in both times.'); return; }
+    if (startTime >= endTime) { setError('End time must be after start time.'); return; }
+    const exists = slots.some(
+      s => s.day_of_week === day && s.start_time === startTime && s.end_time === endTime,
+    );
+    if (exists) { setError('This slot already exists.'); return; }
+    setError('');
+    onAdd({ day_of_week: day, start_time: startTime, end_time: endTime });
+  };
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <h2 style={{ color: '#006D77', margin: 0 }}>Step 4  Availability</h2>
+      <p style={{ color: '#555', marginTop: 4 }}>
+        Add time slots when you are available to teach.
+      </p>
+
+      <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'flex-end' }}>
+        <label style={{ ...labelStyle, flex: 1, minWidth: 140 }}>
+          Day
+          <select value={day} onChange={e => setDay(Number(e.target.value))} style={inputStyle}>
+            {DAY_NAMES.map((d, i) => <option key={i} value={i}>{d}</option>)}
+          </select>
+        </label>
+
+        <label style={{ ...labelStyle, flex: 1, minWidth: 120 }}>
+          Start time
+          <input
+            type="time"
+            value={startTime}
+            onChange={e => setStartTime(e.target.value)}
+            style={inputStyle}
+          />
+        </label>
+
+        <label style={{ ...labelStyle, flex: 1, minWidth: 120 }}>
+          End time
+          <input
+            type="time"
+            value={endTime}
+            onChange={e => setEndTime(e.target.value)}
+            style={inputStyle}
+          />
+        </label>
+
+        <button
+          type="button"
+          onClick={handleAdd}
+          style={{ ...btnStyle, alignSelf: 'flex-end', whiteSpace: 'nowrap' }}
+        >
+          + Add Slot
+        </button>
+      </div>
+
+      {error && <p style={{ color: '#e74c3c', margin: 0 }}>{error}</p>}
+
+      {slots.length === 0 ? (
+        <p style={{ color: '#aaa', fontStyle: 'italic' }}>No slots added yet.</p>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {slots.map((s, i) => (
+            <div
+              key={i}
+              style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                background: '#f0f9fa',
+                border: '1px solid #c8e6ea',
+                borderRadius: 8,
+                padding: '10px 16px',
+              }}
+            >
+              <span style={{ fontWeight: 500, color: '#006D77' }}>
+                {DAY_NAMES[s.day_of_week]} &nbsp; {s.start_time}  {s.end_time}
+              </span>
+              <button
+                type="button"
+                onClick={() => onRemove(i)}
+                style={{ background: 'none', border: 'none', color: '#e74c3c', cursor: 'pointer', fontWeight: 700, fontSize: 18 }}
+              >
+
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
+
+//  Main Page
+
 const BecomeTutorPage: React.FC = () => {
-  const { user } = useAuth();
   const navigate = useNavigate();
-  const [currentStep, setCurrentStep] = useState(1);
-  const [application, setApplication] = useState<TutorApplication>({
-    firstName: '',
-    lastName: '',
-    email: user?.email || '',
-    phone: '',
-    country: '',
-    city: '',
-    dateOfBirth: '',
-    nativeLanguage: '',
-    teachingLanguages: [],
-    educationLevel: '',
-    teachingExperience: '',
-    certifications: [],
-    specialties: [],
-    availableHours: '',
-    hourlyRate: '',
-    resume: null,
-    certificates: [],
-    videoIntroduction: null,
-    preferredInterviewTime: '',
-    interviewNotes: '',
-  });
+  const { isAuthenticated, register } = useAuth();
 
-  const steps = [
-    { number: 1, title: 'Personal Info', icon: UserCircleIcon },
-    { number: 2, title: 'Qualifications', icon: AcademicCapIcon },
-    { number: 3, title: 'Teaching Profile', icon: ChatBubbleLeftRightIcon },
-    { number: 4, title: 'Documents', icon: DocumentTextIcon },
-    { number: 5, title: 'Interview Booking', icon: CalendarDaysIcon },
-  ];
+  // If already logged in start at Step 1, otherwise Step 0 (create account)
+  const firstStep = isAuthenticated ? 1 : 0;
+  const TOTAL_STEPS = isAuthenticated ? 4 : 5;
+  const [currentStep, setCurrentStep] = useState(firstStep);
 
-  const languages = [
-    'Arabic (MSA)', 'Egyptian Arabic', 'Levantine Arabic', 'Gulf Arabic', 
-    'Maghrebi Arabic', 'Iraqi Arabic', 'Sudanese Arabic', 'English', 'French', 'Spanish'
-  ];
+  // Step 0 — account creation (only for unauthenticated)
+  const [regFirstName, setRegFirstName] = useState('');
+  const [regLastName, setRegLastName] = useState('');
+  const [regEmail, setRegEmail] = useState('');
+  const [regPassword, setRegPassword] = useState('');
+  const [regPasswordConfirm, setRegPasswordConfirm] = useState('');
+  const [regError, setRegError] = useState('');
+  const [regLoading, setRegLoading] = useState(false);
 
-  const specialtyOptions = [
-    'Conversational Arabic', 'Business Arabic', 'Academic Arabic', 'Quranic Arabic',
-    'Arabic Literature', 'Grammar & Writing', 'Pronunciation Training', 'Cultural Studies',
-    'Exam Preparation', 'Children & Teens', 'Adult Learners', 'Heritage Speakers'
-  ];
+  // Step 1
+  const [bio, setBio] = useState('');
+  const [phone, setPhone] = useState('');
+  const [country, setCountry] = useState('');
 
-  const handleInputChange = (field: keyof TutorApplication, value: any) => {
-    setApplication(prev => ({
-      ...prev,
-      [field]: value
-    }));
+  // Step 2
+  const [allDialects, setAllDialects] = useState<Dialect[]>([]);
+  const [selectedDialects, setSelectedDialects] = useState<number[]>([]);
+  const [level, setLevel] = useState('');
+  const [hourlyPrice, setHourlyPrice] = useState('');
+
+  // Step 3
+  const [cvFile, setCvFile] = useState<File | null>(null);
+
+  // Step 4
+  const [slots, setSlots] = useState<AvailabilitySlot[]>([]);
+
+  // Submission
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+
+  useEffect(() => {
+    fetch(apiEndpoints.tutoring.dialects, { headers: authHeaders() })
+      .then(r => r.json())
+      .then(data => setAllDialects(Array.isArray(data) ? data : (data.results ?? [])))
+      .catch(() => { });
+  }, []);
+
+  const canProceed = (): boolean => {
+    if (currentStep === 0) return regFirstName.trim() !== '' && regLastName.trim() !== '' && regEmail.trim() !== '' && regPassword.length >= 8 && regPassword === regPasswordConfirm;
+    if (currentStep === 1) return bio.trim().length > 0;
+    if (currentStep === 2) return selectedDialects.length > 0 && level !== '' && hourlyPrice !== '';
+    if (currentStep === 3) return true;
+    if (currentStep === 4) return slots.length > 0;
+    return true;
   };
 
-  const handleArrayChange = (field: keyof TutorApplication, value: string, checked: boolean) => {
-    setApplication(prev => ({
-      ...prev,
-      [field]: checked 
-        ? [...(prev[field] as string[]), value]
-        : (prev[field] as string[]).filter(item => item !== value)
-    }));
+  const getStepError = (): string => {
+    if (currentStep === 1 && !bio.trim()) return 'Please write a short bio.';
+    if (currentStep === 2 && selectedDialects.length === 0) return 'Please select at least one dialect.';
+    if (currentStep === 2 && !level) return 'Please select your level.';
+    if (currentStep === 2 && !hourlyPrice) return 'Please set your hourly rate.';
+    if (currentStep === 4 && slots.length === 0) return 'Please add at least one availability slot.';
+    return '';
   };
 
-  const handleFileChange = (field: keyof TutorApplication, files: FileList | null) => {
-    if (files) {
-      if (field === 'certificates') {
-        setApplication(prev => ({
-          ...prev,
-          [field]: Array.from(files)
-        }));
-      } else {
-        setApplication(prev => ({
-          ...prev,
-          [field]: files[0]
-        }));
-      }
-    }
-  };
-
-  const validateStep = (step: number): boolean => {
-    switch (step) {
-      case 1:
-        return !!(application.firstName && application.lastName && application.email && 
-                 application.phone && application.country && application.city);
-      case 2:
-        return !!(application.nativeLanguage && application.teachingLanguages.length > 0 && 
-                 application.educationLevel && application.teachingExperience);
-      case 3:
-        return !!(application.specialties.length > 0 && application.availableHours && 
-                 application.hourlyRate);
-      case 4:
-        return !!(application.resume);
-      case 5:
-        return !!(application.preferredInterviewTime);
-      default:
-        return false;
+  const handleRegisterAndNext = async () => {
+    setRegError('');
+    if (!regFirstName || !regLastName || !regEmail || !regPassword || !regPasswordConfirm) { setRegError('Please fill in all fields.'); return; }
+    if (regPassword !== regPasswordConfirm) { setRegError('Passwords do not match.'); return; }
+    if (regPassword.length < 8) { setRegError('Password must be at least 8 characters.'); return; }
+    setRegLoading(true);
+    try {
+      const result: any = await register({ first_name: regFirstName, last_name: regLastName, email: regEmail, password: regPassword, password_confirm: regPasswordConfirm, type: 'lp' });
+      if (!result || result.success === false) { setRegError(result?.error ?? 'Registration failed. Please try again.'); return; }
+      setCurrentStep(1);
+    } catch {
+      setRegError('Network error. Please check your connection.');
+    } finally {
+      setRegLoading(false);
     }
   };
 
   const handleNext = () => {
-    if (validateStep(currentStep)) {
-      if (currentStep < steps.length) {
-        setCurrentStep(currentStep + 1);
-      }
-    } else {
-      toast.error('Please fill in all required fields');
-    }
+    if (currentStep === 0) { handleRegisterAndNext(); return; }
+    if (canProceed()) setCurrentStep(s => s + 1);
   };
-
-  const handleBack = () => {
-    if (currentStep > 1) {
-      setCurrentStep(currentStep - 1);
-    }
-  };
+  const handleBack = () => setCurrentStep(s => Math.max(firstStep, s - 1));
 
   const handleSubmit = async () => {
-    if (!validateStep(currentStep)) {
-      toast.error('Please complete all required fields');
-      return;
-    }
-
+    if (!canProceed()) return;
+    setSubmitting(true);
+    setSubmitError('');
     try {
-      const formData = new FormData();
-      
-      // Add all form fields
-      Object.entries(application).forEach(([key, value]) => {
-        if (value instanceof File) {
-          formData.append(key, value);
-        } else if (Array.isArray(value)) {
-          if (value.length > 0 && value[0] instanceof File) {
-            value.forEach((file, index) => {
-              formData.append(`${key}[${index}]`, file);
-            });
-          } else {
-            formData.append(key, JSON.stringify(value));
-          }
-        } else {
-          formData.append(key, String(value));
-        }
-      });
+      const form = new FormData();
+      form.append('bio', bio);
+      form.append('phone', phone);
+      form.append('country', country);
+      form.append('level', level);
+      form.append('hourly_price', hourlyPrice);
+      selectedDialects.forEach(id => form.append('dialects', String(id)));
+      if (cvFile) form.append('cv', cvFile);
 
-      const response = await fetch('/api/tutors/apply/', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${localStorage.getItem('access_token')}`
-        },
-        body: formData
+      const profileRes = await fetch(apiEndpoints.tutoring.myLPProfile, {
+        method: 'PATCH',
+        headers: authHeaders(),
+        body: form,
       });
-
-      if (response.ok) {
-        toast.success('Application submitted successfully! We will contact you soon.');
-        navigate('/tutor-application-success');
-      } else {
-        throw new Error('Failed to submit application');
+      if (!profileRes.ok) {
+        const err = await profileRes.json().catch(() => ({}));
+        throw new Error((err as any).detail ?? JSON.stringify(err) ?? 'Failed to save profile.');
       }
-    } catch (error) {
-      console.error('Application submission error:', error);
-      toast.error('Failed to submit application. Please try again.');
+
+      if (slots.length > 0) {
+        const availRes = await fetch(apiEndpoints.tutoring.myAvailabilityBulk, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', ...authHeaders() },
+          body: JSON.stringify({ slots }),
+        });
+        if (!availRes.ok) {
+          const err = await availRes.json().catch(() => ({}));
+          throw new Error((err as any).detail ?? 'Failed to save availability.');
+        }
+      }
+
+      navigate('/dashboard');
+    } catch (err: any) {
+      setSubmitError(err?.message ?? 'Something went wrong. Please try again.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
-  const renderStepContent = () => {
-    switch (currentStep) {
-      case 1:
-        return (
-          <div className="space-y-6">
-            <h3 className="text-xl font-semibold text-gray-900 mb-4">Personal Information</h3>
-            <div className="grid md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  First Name *
-                </label>
-                <input
-                  type="text"
-                  value={application.firstName}
-                  onChange={(e) => handleInputChange('firstName', e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Last Name *
-                </label>
-                <input
-                  type="text"
-                  value={application.lastName}
-                  onChange={(e) => handleInputChange('lastName', e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Email *
-                </label>
-                <input
-                  type="email"
-                  value={application.email}
-                  onChange={(e) => handleInputChange('email', e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Phone Number *
-                </label>
-                <input
-                  type="tel"
-                  value={application.phone}
-                  onChange={(e) => handleInputChange('phone', e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Country *
-                </label>
-                <input
-                  type="text"
-                  value={application.country}
-                  onChange={(e) => handleInputChange('country', e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400"
-                  required
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  City *
-                </label>
-                <input
-                  type="text"
-                  value={application.city}
-                  onChange={(e) => handleInputChange('city', e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400"
-                  required
-                />
-              </div>
-            </div>
-          </div>
-        );
+  const toggleDialect = (id: number) =>
+    setSelectedDialects(prev => prev.includes(id) ? prev.filter(d => d !== id) : [...prev, id]);
 
-      case 2:
-        return (
-          <div className="space-y-6">
-            <h3 className="text-xl font-semibold text-gray-900 mb-4">Qualifications & Experience</h3>
-            
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Native Language *
-              </label>
-              <select
-                value={application.nativeLanguage}
-                onChange={(e) => handleInputChange('nativeLanguage', e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400"
-                required
-              >
-                <option value="">Select your native language</option>
-                {languages.map(lang => (
-                  <option key={lang} value={lang}>{lang}</option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Languages You Can Teach * (Select all that apply)
-              </label>
-              <div className="grid md:grid-cols-3 gap-2">
-                {languages.map(lang => (
-                  <label key={lang} className="flex items-center">
-                    <input
-                      type="checkbox"
-                      checked={application.teachingLanguages.includes(lang)}
-                      onChange={(e) => handleArrayChange('teachingLanguages', lang, e.target.checked)}
-                      className="mr-2"
-                    />
-                    <span className="text-sm">{lang}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Education Level *
-              </label>
-              <select
-                value={application.educationLevel}
-                onChange={(e) => handleInputChange('educationLevel', e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400"
-                required
-              >
-                <option value="">Select education level</option>
-                <option value="bachelor">Bachelor's Degree</option>
-                <option value="master">Master's Degree</option>
-                <option value="phd">Ph.D.</option>
-                <option value="diploma">Teaching Diploma/Certificate</option>
-                <option value="other">Other</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Teaching Experience *
-              </label>
-              <select
-                value={application.teachingExperience}
-                onChange={(e) => handleInputChange('teachingExperience', e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400"
-                required
-              >
-                <option value="">Select experience level</option>
-                <option value="0-1">Less than 1 year</option>
-                <option value="1-3">1-3 years</option>
-                <option value="3-5">3-5 years</option>
-                <option value="5-10">5-10 years</option>
-                <option value="10+">More than 10 years</option>
-              </select>
-            </div>
-          </div>
-        );
-
-      case 3:
-        return (
-          <div className="space-y-6">
-            <h3 className="text-xl font-semibold text-gray-900 mb-4">Teaching Profile</h3>
-            
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Teaching Specialties * (Select all that apply)
-              </label>
-              <div className="grid md:grid-cols-2 gap-2">
-                {specialtyOptions.map(specialty => (
-                  <label key={specialty} className="flex items-center">
-                    <input
-                      type="checkbox"
-                      checked={application.specialties.includes(specialty)}
-                      onChange={(e) => handleArrayChange('specialties', specialty, e.target.checked)}
-                      className="mr-2"
-                    />
-                    <span className="text-sm">{specialty}</span>
-                  </label>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Available Teaching Hours (per week) *
-              </label>
-              <select
-                value={application.availableHours}
-                onChange={(e) => handleInputChange('availableHours', e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400"
-                required
-              >
-                <option value="">Select available hours</option>
-                <option value="5-10">5-10 hours</option>
-                <option value="10-20">10-20 hours</option>
-                <option value="20-30">20-30 hours</option>
-                <option value="30-40">30-40 hours</option>
-                <option value="40+">More than 40 hours</option>
-              </select>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Preferred Hourly Rate (USD) *
-              </label>
-              <select
-                value={application.hourlyRate}
-                onChange={(e) => handleInputChange('hourlyRate', e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400"
-                required
-              >
-                <option value="">Select hourly rate</option>
-                <option value="15-25">$15-25/hour</option>
-                <option value="25-35">$25-35/hour</option>
-                <option value="35-45">$35-45/hour</option>
-                <option value="45-55">$45-55/hour</option>
-                <option value="55+">$55+/hour</option>
-              </select>
-            </div>
-          </div>
-        );
-
-      case 4:
-        return (
-          <div className="space-y-6">
-            <h3 className="text-xl font-semibold text-gray-900 mb-4">Required Documents</h3>
-            
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Resume/CV * (PDF format preferred)
-              </label>
-              <input
-                type="file"
-                accept=".pdf,.doc,.docx"
-                onChange={(e) => handleFileChange('resume', e.target.files)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400"
-                required
-              />
-              {application.resume && (
-                <p className="text-sm text-brand-400 mt-1">✓ {application.resume.name}</p>
-              )}
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Teaching Certificates (Optional - Multiple files allowed)
-              </label>
-              <input
-                type="file"
-                multiple
-                accept=".pdf,.jpg,.jpeg,.png"
-                onChange={(e) => handleFileChange('certificates', e.target.files)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400"
-              />
-              {application.certificates.length > 0 && (
-                <div className="mt-2">
-                  {application.certificates.map((file, index) => (
-                    <p key={index} className="text-sm text-brand-400">✓ {file.name}</p>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Video Introduction (Optional - 2-3 minutes recommended)
-              </label>
-              <input
-                type="file"
-                accept="video/*"
-                onChange={(e) => handleFileChange('videoIntroduction', e.target.files)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400"
-              />
-              {application.videoIntroduction && (
-                <p className="text-sm text-brand-400 mt-1">✓ {application.videoIntroduction.name}</p>
-              )}
-              <p className="text-sm text-gray-500 mt-1">
-                Introduce yourself in Arabic and English. Explain why you want to teach Arabic.
-              </p>
-            </div>
-          </div>
-        );
-
-      case 5:
-        return (
-          <div className="space-y-6">
-            <h3 className="text-xl font-semibold text-gray-900 mb-4">Schedule Your Interview</h3>
-            
-            <div className="bg-brand-50 border border-brand-200 rounded-lg p-4 mb-6">
-              <h4 className="font-semibold text-brand-600 mb-2">Interview Process</h4>
-              <ul className="text-sm text-brand-500 space-y-1">
-                <li>• 30-minute video call with our Learning Partner (LP)</li>
-                <li>• Discussion about your teaching experience and methods</li>
-                <li>• Brief Arabic proficiency assessment</li>
-                <li>• Questions about our platform and policies</li>
-                <li>• Opportunity to ask questions about being a tutor</li>
-              </ul>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Preferred Interview Time *
-              </label>
-              <input
-                type="datetime-local"
-                value={application.preferredInterviewTime}
-                onChange={(e) => handleInputChange('preferredInterviewTime', e.target.value)}
-                min={new Date().toISOString().slice(0, 16)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400"
-                required
-              />
-              <p className="text-sm text-gray-500 mt-1">
-                We'll confirm this time or suggest alternatives within 24 hours.
-              </p>
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                Additional Notes or Questions (Optional)
-              </label>
-              <textarea
-                value={application.interviewNotes}
-                onChange={(e) => handleInputChange('interviewNotes', e.target.value)}
-                rows={4}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-400"
-                placeholder="Any questions about the role, schedule preferences, or other information you'd like to share..."
-              />
-            </div>
-          </div>
-        );
-
-      default:
-        return null;
-    }
+  const handleStep1Change = (field: 'bio' | 'phone' | 'country', value: string) => {
+    if (field === 'bio') setBio(value);
+    else if (field === 'phone') setPhone(value);
+    else setCountry(value);
   };
+
+  const displayStep = currentStep - firstStep + 1;
+  const progress = ((currentStep - firstStep) / (TOTAL_STEPS - 1)) * 100;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-brand-50">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-gradient-to-br from-brand-500 to-brand-500 rounded-xl flex items-center justify-center">
-                <AcademicCapIcon className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <h1 className="text-2xl font-bold text-gray-900">Become a Tutor</h1>
-                <p className="text-gray-600">Join our community of expert Arabic teachers</p>
-              </div>
+    <div style={{ minHeight: '100vh', background: '#F8F5F0', display: 'flex', alignItems: 'flex-start', justifyContent: 'center', padding: '48px 16px' }}>
+      <div style={{ width: '100%', maxWidth: 640, background: '#fff', borderRadius: 16, boxShadow: '0 4px 24px rgba(0,0,0,0.08)', overflow: 'hidden' }}>
+
+        {/* Header */}
+        <div style={{ background: '#006D77', padding: '28px 32px' }}>
+          <h1 style={{ color: '#fff', margin: 0, fontSize: 22, fontWeight: 700 }}>Become a Language Partner</h1>
+          <p style={{ color: 'rgba(255,255,255,0.75)', margin: '6px 0 0', fontSize: 14 }}>Step {displayStep} of {TOTAL_STEPS}</p>
+        </div>
+
+        {/* Progress bar */}
+        <div style={{ height: 4, background: '#e0e0e0' }}>
+          <div style={{ height: '100%', width: `${progress}%`, background: '#006D77', transition: 'width 0.4s ease' }} />
+        </div>
+
+        {/* Step dots */}
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 12, padding: '20px 32px 0' }}>
+          {Array.from({ length: TOTAL_STEPS }, (_, i) => i + firstStep).map(s => (
+            <div key={s} style={{ width: 32, height: 32, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 13, fontWeight: 700, background: s <= currentStep ? '#006D77' : '#e0e0e0', color: s <= currentStep ? '#fff' : '#999', border: s === currentStep ? '3px solid #004e56' : '3px solid transparent', transition: 'all 0.3s' }}>
+              {s < currentStep ? '✓' : s - firstStep + 1}
             </div>
-            <button
-              onClick={() => navigate('/')}
-              className="text-gray-600 hover:text-gray-900 transition-colors"
-            >
-              ← Back to Home
-            </button>
-          </div>
+          ))}
         </div>
-      </div>
 
-      {/* Progress Steps */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex items-center justify-between">
-            {steps.map((step, index) => (
-              <div key={step.number} className="flex items-center">
-                <div className={`flex items-center justify-center w-10 h-10 rounded-full ${
-                  currentStep > step.number 
-                    ? 'bg-brand-400 text-white' 
-                    : currentStep === step.number 
-                      ? 'bg-brand-100 text-brand-400 border-2 border-brand-400' 
-                      : 'bg-gray-100 text-gray-400'
-                }`}>
-                  {currentStep > step.number ? (
-                    <CheckCircleSolidIcon className="w-6 h-6" />
-                  ) : (
-                    <step.icon className="w-5 h-5" />
-                  )}
-                </div>
-                <div className="ml-3">
-                  <div className={`text-sm font-medium ${
-                    currentStep >= step.number ? 'text-brand-400' : 'text-gray-500'
-                  }`}>
-                    {step.title}
-                  </div>
-                </div>
-                {index < steps.length - 1 && (
-                  <ChevronRightIcon className="w-5 h-5 text-gray-400 mx-4" />
-                )}
+        {/* Content */}
+        <div style={{ padding: '24px 32px 32px' }}>
+          {/* Step 0 — Create Account */}
+          {currentStep === 0 && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              <h2 style={{ color: '#006D77', margin: 0 }}>Create your account</h2>
+              <p style={{ color: '#555', marginTop: 4 }}>Join as a language partner — takes 30 seconds.</p>
+              <div style={{ display: 'flex', gap: 12 }}>
+                <label style={{ ...labelStyle, flex: 1 }}>
+                  First Name <span style={{ color: '#e74c3c' }}>*</span>
+                  <input type="text" value={regFirstName} onChange={e => setRegFirstName(e.target.value)} placeholder="Ahmad" style={inputStyle} />
+                </label>
+                <label style={{ ...labelStyle, flex: 1 }}>
+                  Last Name <span style={{ color: '#e74c3c' }}>*</span>
+                  <input type="text" value={regLastName} onChange={e => setRegLastName(e.target.value)} placeholder="Hassan" style={inputStyle} />
+                </label>
               </div>
-            ))}
-          </div>
-        </div>
-      </div>
+              <label style={labelStyle}>
+                Email <span style={{ color: '#e74c3c' }}>*</span>
+                <input type="email" value={regEmail} onChange={e => setRegEmail(e.target.value)} placeholder="you@example.com" style={inputStyle} />
+              </label>
+              <label style={labelStyle}>
+                Password <span style={{ color: '#e74c3c' }}>*</span>
+                <input type="password" value={regPassword} onChange={e => setRegPassword(e.target.value)} placeholder="Min. 8 characters" style={inputStyle} />
+              </label>
+              <label style={labelStyle}>
+                Confirm Password <span style={{ color: '#e74c3c' }}>*</span>
+                <input type="password" value={regPasswordConfirm} onChange={e => setRegPasswordConfirm(e.target.value)} placeholder="Repeat password" style={inputStyle} />
+              </label>
+              {regError && <p style={{ color: '#e74c3c', margin: 0, fontWeight: 500 }}>{regError}</p>}
+              <p style={{ color: '#888', fontSize: 13, margin: 0 }}>
+                Already have an account?{' '}
+                <a href="/login" style={{ color: '#006D77', fontWeight: 600 }}>Sign in first</a>
+              </p>
+            </div>
+          )}
 
-      {/* Main Content */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="bg-white rounded-2xl shadow-lg p-8">
-          {renderStepContent()}
+          {currentStep === 1 && <Step1PersonalInfo bio={bio} phone={phone} country={country} onChange={handleStep1Change} />}
+          {currentStep === 2 && (
+            <Step2TeachingProfile
+              dialects={allDialects}
+              selectedDialects={selectedDialects}
+              level={level}
+              hourlyPrice={hourlyPrice}
+              onToggleDialect={toggleDialect}
+              onChange={(field, value) => { if (field === 'level') setLevel(value); else setHourlyPrice(value); }}
+            />
+          )}
+          {currentStep === 3 && <Step3CVUpload cvFile={cvFile} onChange={setCvFile} />}
+          {currentStep === 4 && <Step4Availability slots={slots} onAdd={s => setSlots(prev => [...prev, s])} onRemove={i => setSlots(prev => prev.filter((_, idx) => idx !== i))} />}
 
-          {/* Navigation Buttons */}
-          <div className="flex justify-between mt-8 pt-6 border-t border-gray-200">
-            <button
-              onClick={handleBack}
-              disabled={currentStep === 1}
-              className="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              Back
-            </button>
-            
-            {currentStep < steps.length ? (
-              <button
-                onClick={handleNext}
-                className="px-6 py-2 bg-brand-400 text-white rounded-lg hover:bg-brand-500 transition-colors"
-              >
-                Next
+          {getStepError() && <p style={{ color: '#e74c3c', marginTop: 16, fontWeight: 500 }}>{getStepError()}</p>}
+          {submitError && <p style={{ color: '#e74c3c', marginTop: 12, fontWeight: 500 }}>{submitError}</p>}
+          {currentStep === 3 && <p style={{ color: '#888', fontSize: 13, marginTop: 12 }}>CV upload is optional  you can add it later from your profile.</p>}
+
+          {/* Navigation */}
+          <div style={{ display: 'flex', justifyContent: 'space-between', marginTop: 32 }}>
+            {currentStep > firstStep
+              ? <button type="button" onClick={handleBack} style={{ ...btnStyle, background: 'transparent', color: '#006D77', border: '2px solid #006D77' }}>← Back</button>
+              : <div />}
+            {currentStep < firstStep + TOTAL_STEPS - 1
+              ? <button type="button" onClick={handleNext} disabled={currentStep !== 0 && !canProceed()} style={{ ...btnStyle, opacity: (currentStep !== 0 && !canProceed()) ? 0.5 : 1, cursor: (currentStep !== 0 && !canProceed()) ? 'not-allowed' : 'pointer' }}>
+                {currentStep === 0 ? (regLoading ? 'Creating account…' : 'Create Account & Continue →') : 'Next →'}
               </button>
-            ) : (
-              <button
-                onClick={handleSubmit}
-                className="px-8 py-2 bg-brand-400 text-white rounded-lg hover:bg-brand-500 transition-colors font-semibold"
-              >
-                Submit Application
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Benefits Section */}
-        <div className="mt-12 grid md:grid-cols-3 gap-6">
-          <div className="bg-white rounded-xl p-6 shadow-lg">
-            <CurrencyDollarIcon className="w-8 h-8 text-brand-400 mb-3" />
-            <h3 className="font-semibold text-gray-900 mb-2">Competitive Rates</h3>
-            <p className="text-gray-600 text-sm">Earn $15-55+ per hour based on your experience and qualifications</p>
-          </div>
-          <div className="bg-white rounded-xl p-6 shadow-lg">
-            <ClockIcon className="w-8 h-8 text-brand-400 mb-3" />
-            <h3 className="font-semibold text-gray-900 mb-2">Flexible Schedule</h3>
-            <p className="text-gray-600 text-sm">Set your own hours and teach from anywhere in the world</p>
-          </div>
-          <div className="bg-white rounded-xl p-6 shadow-lg">
-            <GlobeAltIcon className="w-8 h-8 text-brand-400 mb-3" />
-            <h3 className="font-semibold text-gray-900 mb-2">Global Impact</h3>
-            <p className="text-gray-600 text-sm">Help students worldwide learn Arabic and connect with Arab culture</p>
+              : <button type="button" onClick={handleSubmit} disabled={submitting || !canProceed()} style={{ ...btnStyle, opacity: (submitting || !canProceed()) ? 0.6 : 1 }}>{submitting ? 'Submitting…' : 'Submit Application'}</button>}
           </div>
         </div>
       </div>
@@ -671,4 +600,3 @@ const BecomeTutorPage: React.FC = () => {
 };
 
 export default BecomeTutorPage;
-

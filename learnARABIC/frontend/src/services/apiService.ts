@@ -30,7 +30,7 @@ const apiCall = async (url: string, options: RequestInit = {}) => {
 
 // User Profile Services
 export const ProfileService = {
-  getProfile: () => apiCall(API_ENDPOINTS.auth.profile),
+  getProfile: () => apiCall(API_ENDPOINTS.users.profile),
   updateProfile: (data: any) => apiCall(API_ENDPOINTS.users.updateProfile, {
     method: 'PUT',
     body: JSON.stringify(data),

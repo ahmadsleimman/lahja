@@ -1,14 +1,17 @@
 """
-LearnArabic.AI Django settings for development.
-Simplified version without django-environ for initial setup.
+Lahja Backend — Clean Settings
 """
 
 import os
 from pathlib import Path
 from datetime import timedelta
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Load .env file from backend root
+load_dotenv(BASE_DIR / '.env')
 
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-change-this-in-production-12345')
@@ -31,18 +34,18 @@ DJANGO_APPS = [
 THIRD_PARTY_APPS = [
     'rest_framework',
     'rest_framework_simplejwt',
+    'rest_framework_simplejwt.token_blacklist',
     'corsheaders',
 ]
 
 LOCAL_APPS = [
     'apps.users',
     'apps.authentication',
-    'apps.courses',        # Re-enabled for course management
-    'apps.ai_features',    # AI analytics and chat features
-    # 'apps.subscriptions',  # Keep disabled for now
-    # 'apps.tutoring',      # Keep disabled for now
-    # 'apps.progress',
-    # 'apps.common',
+    'apps.courses',
+    'apps.tutoring',
+    'apps.subscriptions',
+    'apps.ai_features',
+    'apps.lahja',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -98,6 +101,9 @@ DATABASES = {
 
 # Custom User Model
 AUTH_USER_MODEL = 'users.User'
+AUTHENTICATION_BACKENDS = [
+    'apps.users.auth_backends.EmailOrUsernameModelBackend',
+]
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -139,8 +145,10 @@ REST_FRAMEWORK = {
         'rest_framework_simplejwt.authentication.JWTAuthentication',
         'rest_framework.authentication.SessionAuthentication',
     ],
+    # Secure default: require authentication on every endpoint unless explicitly
+    # overridden with @permission_classes([AllowAny]) on public endpoints.
     'DEFAULT_PERMISSION_CLASSES': [
-        'rest_framework.permissions.AllowAny',  # Allow public access by default
+        'rest_framework.permissions.IsAuthenticated',
     ],
     'DEFAULT_RENDERER_CLASSES': [
         'rest_framework.renderers.JSONRenderer',
@@ -191,6 +199,7 @@ SPECTACULAR_SETTINGS = {
 # AI Configuration
 OPENAI_API_KEY = os.environ.get('OPENAI_API_KEY', '')
 OPENAI_ORGANIZATION = os.environ.get('OPENAI_ORGANIZATION', '')
+ANTHROPIC_API_KEY = os.environ.get('ANTHROPIC_API_KEY', '')
 
 # Payment Configuration
 STRIPE_PUBLISHABLE_KEY = os.environ.get('STRIPE_PUBLISHABLE_KEY', '')
@@ -238,9 +247,39 @@ CELERY_BEAT_SCHEDULE = {
     },
     'ai-usage-analytics': {
         'task': 'apps.ai_features.tasks.process_ai_analytics',
-        'schedule': 3600.0,  # Run hourly
+        'schedule': 300.0,  # Run every 5 minutes for AI interview reminders
+    },
+    # Daily linguistic analysis — fans out one analyze_student_progress task per student.
+    # Runs once every 24 h so the AI analysis report in each student's profile stays fresh.
+    'daily-student-analysis': {
+        'task': 'apps.ai_features.tasks.run_daily_student_analysis',
+        'schedule': 86400.0,  # Every 24 hours
+    },
+    # Nightly: pre-bake answers to the top ~40 common questions per dialect×level.
+    # Result: 30-40% of chat messages served from cache → zero LLM cost.
+    'precompute-common-responses': {
+        'task': 'apps.ai_features.tasks.precompute_common_responses',
+        'schedule': 86400.0,  # 02:00 UTC daily
+    },
+    # Weekly Sunday midnight: generate a full week of DailyChallenges.
+    # One batch Haiku call per dialect×level = cheap; zero real-time cost all week.
+    'generate-weekly-challenges': {
+        'task': 'apps.ai_features.tasks.generate_weekly_challenges',
+        'schedule': 604800.0,  # Every 7 days
+    },
+    # Weekly: generate a personalised 7-day learning sprint per student
+    # (chained from analyze_student_progress, this Beat entry is a safety fallback).
+    'generate-weekly-sprints': {
+        'task': 'apps.ai_features.tasks.run_daily_student_analysis',  # re-triggers chain
+        'schedule': 604800.0,  # Every 7 days (separate from daily analysis)
     },
 }
+
+# ── AI Cost Tuning ────────────────────────────────────────────────────────────
+# Max Haiku calls per user per day before throttling to shorter responses
+AI_DAILY_HAIKU_BUDGET = 40
+# Chat turn threshold before routing to Smart (GPT-4o-mini) tier
+AI_SMART_CALL_THRESHOLD = 8
 
 # Email Configuration
 EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')

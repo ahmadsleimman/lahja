@@ -1,0 +1,424 @@
+/* ───────────────────────────────────────────────
+   AI Courses Page
+─────────────────────────────────────────────── */
+
+.ai-courses-page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px;
+  font-family: inherit;
+}
+
+/* Header */
+.ai-courses-page__header {
+  margin-bottom: 28px;
+}
+
+.ai-courses-page__back-btn {
+  background: none;
+  border: none;
+  color: #6b7280;
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 0;
+  margin-bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ai-courses-page__back-btn:hover {
+  color: #111827;
+}
+
+.ai-courses-page__header h1 {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: #111827;
+  margin: 0 0 6px;
+}
+
+.ai-courses-page__subtitle {
+  color: #6b7280;
+  font-size: 0.95rem;
+  margin: 0 0 16px;
+}
+
+.ai-courses-page__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.ai-courses-page__balance {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #006D77;
+  background: #e0f2f1;
+  border-radius: 99px;
+  padding: 4px 14px;
+}
+
+.ai-courses-page__generate-btn {
+  padding: 10px 20px;
+  background: #006D77;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.ai-courses-page__generate-btn:hover:not(:disabled) {
+  background: #005a63;
+}
+
+.ai-courses-page__generate-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ai-courses-page__error {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  border-radius: 8px;
+  color: #b91c1c;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Credit-lock styles */
+.ai-courses-page__balance--low {
+  color: #b45309;
+  font-weight: 700;
+}
+
+.ai-courses-page__generate-btn--locked {
+  background: #f59e0b !important;
+  color: #fff !important;
+}
+
+.ai-courses-page__generate-btn--locked:hover {
+  background: #d97706 !important;
+}
+
+.ai-courses-page__credit-lock-banner {
+  margin-top: 12px;
+  padding: 10px 16px;
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 8px;
+  color: #92400e;
+  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ai-courses-page__buy-credits-btn {
+  background: none;
+  border: 1px solid #b91c1c;
+  border-radius: 6px;
+  color: #b91c1c;
+  padding: 4px 10px;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.ai-courses-page__buy-credits-btn:hover {
+  background: #fef2f2;
+}
+
+/* Body: list + detail side by side */
+.ai-courses-page__body {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 768px) {
+  .ai-courses-page__body {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Course List ─────────────────────────────── */
+.ai-courses-page__list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ai-courses-page__empty {
+  text-align: center;
+  padding: 32px 16px;
+  color: #6b7280;
+}
+
+.ai-courses-page__empty-icon {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+}
+
+.ai-courses-page__empty-hint {
+  font-size: 0.8rem;
+  color: #9ca3af;
+}
+
+.ai-courses-page__card {
+  background: #fff;
+  border: 2px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 14px 16px;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.ai-courses-page__card:hover {
+  border-color: #006D77;
+  box-shadow: 0 2px 8px rgba(0, 109, 119, 0.08);
+}
+
+.ai-courses-page__card.selected {
+  border-color: #006D77;
+  background: #f0fafa;
+}
+
+.ai-courses-page__card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.ai-courses-page__card-top h3 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #111827;
+  margin: 0;
+}
+
+.ai-courses-page__level-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 99px;
+  white-space: nowrap;
+  text-transform: capitalize;
+}
+
+.ai-courses-page__card-dialect {
+  font-size: 0.8rem;
+  color: #006D77;
+  font-weight: 600;
+  margin: 0 0 4px;
+}
+
+.ai-courses-page__card-date {
+  font-size: 0.75rem;
+  color: #9ca3af;
+  margin: 0;
+}
+
+/* ── Course Detail ───────────────────────────── */
+.ai-courses-page__detail {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 24px;
+}
+
+.ai-courses-page__detail-placeholder {
+  padding: 60px 20px;
+  text-align: center;
+  color: #9ca3af;
+  font-size: 1rem;
+}
+
+.ai-courses-page__detail-header {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.ai-courses-page__detail-header h2 {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: #111827;
+  margin: 0 0 10px;
+}
+
+.ai-courses-page__detail-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.ai-courses-page__meta-badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: #f3f4f6;
+  color: #374151;
+  padding: 3px 10px;
+  border-radius: 99px;
+}
+
+.ai-courses-page__detail-desc {
+  color: #6b7280;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin: 0;
+}
+
+/* Modules accordion */
+.ai-courses-page__modules {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ai-courses-page__module {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.ai-courses-page__module-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: #f9fafb;
+  border: none;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+
+.ai-courses-page__module-header:hover {
+  background: #f3f4f6;
+}
+
+.ai-courses-page__module-num {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #006D77;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.ai-courses-page__module-title {
+  flex: 1;
+  font-weight: 600;
+  color: #111827;
+  font-size: 0.9rem;
+}
+
+.ai-courses-page__module-chevron {
+  color: #9ca3af;
+  font-size: 0.75rem;
+}
+
+.ai-courses-page__module-body {
+  padding: 16px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.ai-courses-page__module-desc {
+  color: #374151;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  margin: 0 0 16px;
+  white-space: pre-wrap;
+}
+
+.ai-courses-page__exercises h4 {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #374151;
+  margin: 0 0 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.ai-courses-page__exercise {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  padding: 10px 14px;
+  margin-bottom: 8px;
+}
+
+.ai-courses-page__exercise-type {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #006D77;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.ai-courses-page__exercise-prompt {
+  color: #374151;
+  font-size: 0.85rem;
+  margin: 0 0 6px;
+}
+
+.ai-courses-page__exercise-answer {
+  margin-top: 6px;
+}
+
+.ai-courses-page__exercise-answer summary {
+  cursor: pointer;
+  color: #6b7280;
+  font-size: 0.8rem;
+}
+
+.ai-courses-page__exercise-answer p {
+  margin: 6px 0 0;
+  color: #065f46;
+  font-size: 0.85rem;
+  background: #d1fae5;
+  padding: 6px 10px;
+  border-radius: 4px;
+}
+
+/* Loading state */
+.ai-courses-page__loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 60vh;
+  gap: 16px;
+  color: #6b7280;
+}
+
+.ai-courses-page__spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid #e5e7eb;
+  border-top-color: #006D77;
+  border-radius: 50%;
+  animation: ai-courses-spin 0.8s linear infinite;
+}
+
+@keyframes ai-courses-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,55 +1,47 @@
 from rest_framework import serializers
-from .models import User, TutorProfile, UserProgress
+from .models import User, Notification
 
 
 class UserSerializer(serializers.ModelSerializer):
-    """Serializer for User model"""
-    full_name = serializers.ReadOnlyField()
-    is_student = serializers.ReadOnlyField()
-    
+    total_xp   = serializers.IntegerField(source='xp', read_only=True)
+    rank       = serializers.SerializerMethodField(read_only=True)
+    rank_emoji = serializers.SerializerMethodField(read_only=True)
+
     class Meta:
         model = User
         fields = [
-            'id', 'email', 'first_name', 'last_name', 'full_name',
-            'avatar', 'role', 'arabic_level', 'native_language', 
-            'learning_goals', 'timezone', 'language_preference',
-            'notifications_enabled', 'total_xp', 'current_streak',
-            'longest_streak', 'lessons_completed', 'is_verified',
-            'is_student', 'date_joined', 'last_activity'
+            'id', 'first_name', 'last_name', 'email',
+            'phone', 'timezone', 'country', 'type', 'streak_day', 'date_joined',
+            'xp', 'total_xp', 'rank', 'rank_emoji',
         ]
-        read_only_fields = [
-            'id', 'date_joined', 'total_xp', 'current_streak',
-            'longest_streak', 'lessons_completed', 'is_verified'
-        ]
+        read_only_fields = ['id', 'date_joined', 'xp', 'total_xp', 'rank', 'rank_emoji']
+
+    def get_rank(self, obj):
+        from apps.tutoring.xp_utils import get_rank
+        return get_rank(obj.xp or 0)['rank']
+
+    def get_rank_emoji(self, obj):
+        from apps.tutoring.xp_utils import get_rank
+        return get_rank(obj.xp or 0)['emoji']
 
 
-class TutorProfileSerializer(serializers.ModelSerializer):
-    """Serializer for TutorProfile model"""
-    user = UserSerializer(read_only=True)
-    user_name = serializers.CharField(source='user.full_name', read_only=True)
-    
+class RegisterSerializer(serializers.ModelSerializer):
+    password = serializers.CharField(write_only=True, min_length=8)
+
     class Meta:
-        model = TutorProfile
-        fields = [
-            'id', 'user', 'user_name', 'bio', 'specializations',
-            'languages_spoken', 'teaching_experience', 'education',
-            'certifications', 'hourly_rate', 'availability_schedule',
-            'is_available', 'rating', 'total_sessions', 'created_at'
-        ]
-        read_only_fields = ['id', 'rating', 'total_sessions', 'created_at']
-
-
-class UserProgressSerializer(serializers.ModelSerializer):
-    """Serializer for UserProgress model"""
-    
-    class Meta:
-        model = UserProgress
-        fields = [
-            'id', 'user', 'date', 'minutes_studied', 'lessons_completed',
-            'xp_earned', 'streak_count', 'activities_completed'
-        ]
-        read_only_fields = ['id', 'user']
+        model = User
+        fields = ['first_name', 'last_name', 'email', 'password', 'phone', 'country', 'timezone', 'type']
 
     def create(self, validated_data):
-        validated_data['user'] = self.context['request'].user
-        return super().create(validated_data)
+        password = validated_data.pop('password')
+        user = User(**validated_data)
+        user.set_password(password)
+        user.save()
+        return user
+
+
+class NotificationSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Notification
+        fields = ['id', 'title', 'body', 'type', 'is_read', 'created_at']
+        read_only_fields = ['id', 'created_at']

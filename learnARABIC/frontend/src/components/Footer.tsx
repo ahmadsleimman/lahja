@@ -1,5 +1,21 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+
+// --- MOCK DEPENDENCIES (For standalone component functionality) ---
+interface LinkProps {
+  to: string;
+  children: React.ReactNode;
+  className?: string;
+}
+
+const Link: React.FC<LinkProps> = ({ to, children, className }) => {
+  return (
+    <a href={to} className={className}>
+      {children}
+    </a>
+  );
+};
+
+// --- FOOTER INTERFACES AND DATA ---
 
 interface FooterSection {
   title: string;
@@ -41,6 +57,7 @@ const footerSections: FooterSection[] = [
       { label: 'Affiliates', href: '/affiliates' },
     ],
   },
+  // The 'Legal' section is now a standard link group, ensuring it flows into the main grid area.
   {
     title: 'Legal',
     links: [
@@ -56,7 +73,7 @@ const footerSections: FooterSection[] = [
 const socialLinks = [
   {
     name: 'Facebook',
-    href: 'https://facebook.com/learnarabicai',
+    href: 'https://facebook.com',
     icon: (
       <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path
@@ -69,7 +86,7 @@ const socialLinks = [
   },
   {
     name: 'Twitter',
-    href: 'https://twitter.com/learnarabicai',
+    href: 'https://twitter.com',
     icon: (
       <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M8.29 20.251c7.547 0 11.675-6.253 11.675-11.675 0-.178 0-.355-.012-.53A8.348 8.348 0 0022 5.92a8.19 8.19 0 01-2.357.646 4.118 4.118 0 001.804-2.27 8.224 8.224 0 01-2.605.996 4.107 4.107 0 00-6.993 3.743 11.65 11.65 0 01-8.457-4.287 4.106 4.106 0 001.27 5.477A4.072 4.072 0 012.8 9.713v.052a4.105 4.105 0 003.292 4.022 4.095 4.095 0 01-1.853.07 4.108 4.108 0 003.834 2.85A8.233 8.233 0 012 18.407a11.616 11.616 0 006.29 1.84" />
@@ -78,12 +95,12 @@ const socialLinks = [
   },
   {
     name: 'Instagram',
-    href: 'https://instagram.com/learnarabicai',
+    href: 'https://instagram.com',
     icon: (
       <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path
           fillRule="evenodd"
-          d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 6.621 5.367 11.988 11.988 11.988s11.987-5.367 11.987-11.988C24.004 5.367 18.637.001 12.017.001zM8.449 16.988c-1.297 0-2.448-.49-3.332-1.297C4.229 14.804 3.76 13.675 3.76 12.4c0-1.297.49-2.448 1.297-3.332C5.944 8.181 7.073 7.712 8.348 7.712c1.297 0 2.448.49 3.332 1.297.887.887 1.356 2.016 1.356 3.291 0 1.297-.49 2.448-1.297 3.332-.887.887-2.016 1.356-3.291 1.356zm7.83-9.305c-.326 0-.652-.163-.978-.326-.326-.326-.489-.652-.489-1.03 0-.326.163-.652.326-.978.326-.326.652-.489 1.03-.489.326 0 .652.163.978.326.326.326.489.652.489 1.03 0 .326-.163.652-.326.978-.326.326-.652.489-1.03.489zm-3.291 11.618c-2.773 0-5.058-2.285-5.058-5.058s2.285-5.058 5.058-5.058 5.058 2.285 5.058 5.058-2.285 5.058-5.058 5.058z"
+          d="M12.017 0C5.396 0 .029 5.367.029 11.987c0 6.621 5.367 11.988 11.988 11.988s11.987-5.367 11.987-11.988C24.004 5.367 18.637.001 12.017.001zM8.449 16.988c-1.297 0-2.448-.49-3.332-1.297C4.229 14.804 3.76 13.675 3.76 12.4c0-1.297.49-2.448 1.297-3.332C5.944 8.181 7.073 7.712 8.348 7.712c1.297 0 2.448.49 3.332 1.297.887.887 1.356 2.016 1.356 3.291 0 1.297-.49 2.448-1.297 3.332-.887.887-2.016 1.356-3.291 1.356zm7.83-9.305c-.326 0-.652-.163-.978-.326-.326-.326-.489-.652-.489-1.03 0-.326.163-.652.326-.978.326-.326.652-.489 1.03-.489.326 0 .652.163.978.326.326-.326.489-.652.489-1.03 0 .326-.163.652-.326.978-.326.326-.652.489-1.03.489zm-3.291 11.618c-2.773 0-5.058-2.285-5.058-5.058s2.285-5.058 5.058-5.058 5.058 2.285 5.058 5.058-2.285 5.058-5.058 5.058z"
           clipRule="evenodd"
         />
       </svg>
@@ -91,7 +108,7 @@ const socialLinks = [
   },
   {
     name: 'LinkedIn',
-    href: 'https://linkedin.com/company/learnarabicai',
+    href: 'https://linkedin.com',
     icon: (
       <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path
@@ -104,7 +121,7 @@ const socialLinks = [
   },
   {
     name: 'YouTube',
-    href: 'https://youtube.com/@learnarabicai',
+    href: 'https://youtube.com',
     icon: (
       <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path
@@ -117,64 +134,57 @@ const socialLinks = [
   },
 ];
 
+// --- FOOTER COMPONENT ---
+
 const Footer: React.FC = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white">
+    <footer className="bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white shadow-inner">
       {/* Main Footer Content */}
       <div className="max-w-7xl mx-auto px-4 py-16 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-12">
-          {/* Brand Section */}
-          <div className="col-span-1 lg:col-span-2">
-            <div className="flex items-center space-x-3 mb-6">
-              <div className="w-12 h-12 bg-gradient-to-br from-brand-500 to-brand-600 rounded-xl flex items-center justify-center shadow-lg">
-                <span className="text-white font-bold text-xl" style={{ fontFamily: 'Cairo' }}>ل</span>
-              </div>
-              <div>
-                <h3 className="text-2xl font-bold">
-                  <span className="text-white" style={{ fontFamily: 'Cairo' }}>لهجة</span>
-                  <span className="text-brand-400 ml-2">Lahja</span>
-                </h3>
-                <p className="text-slate-400 text-sm">Master Arabic Dialects with AI</p>
-              </div>
-            </div>
+        {/*
+          GRID: We use lg:grid-cols-5:
+          1 column for Brand (Logo + Description + Social)
+          4 columns for Link Sections (Learn, Support, Company, Legal)
+          This places the 4 link sections side-by-side with the brand block.
+        */}
+        <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-8 lg:gap-12 text-left">
 
-            <p className="text-slate-300 mb-6 max-w-md leading-relaxed">
+          {/* Brand Section - Takes 1 column on large screens */}
+          <div className="col-span-1 lg:col-span-1">
+            <Link to="/" className="flex items-center space-x-3 mb-4 group justify-start">
+              {/* Arabic part of logo */}
+              <div className="text-2xl font-bold text-brand-500" style={{ fontFamily: 'Cairo, sans-serif' }}>
+                لهجة
+              </div>
+
+              {/* English part of logo & tag line */}
+              <div className="hidden sm:block">
+                <div className="text-2xl font-bold text-white">
+                  Dialect
+                </div>
+                <div className="text-xs text-slate-400 font-medium">
+                  Master Arabic Dialects
+                </div>
+              </div>
+            </Link>
+
+            <p className="text-slate-300 mb-8 max-w-md text-sm">
               Experience the future of Arabic learning with our AI-powered platform.
-              From Modern Standard Arabic to regional dialects, master the language
-              that connects 400+ million speakers worldwide.
             </p>
-
-            {/* Newsletter Signup */}
-            <div className="mb-8">
-              <h4 className="text-lg font-semibold mb-3 text-white">Stay Updated</h4>
-              <div className="flex flex-col sm:flex-row gap-3">
-                <input
-                  type="email"
-                  placeholder="Enter your email"
-                  className="flex-1 px-4 py-3 bg-slate-800 border border-slate-700 rounded-lg text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:border-transparent transition-all duration-200"
-                />
-                <button className="px-6 py-3 bg-gradient-to-r from-brand-500 to-brand-600 text-white font-semibold rounded-lg hover:from-brand-600 hover:to-brand-700 transition-all duration-200 shadow-lg hover:shadow-xl">
-                  Subscribe
-                </button>
-              </div>
-              <p className="text-xs text-slate-400 mt-2">
-                Get learning tips, updates, and exclusive content.
-              </p>
-            </div>
 
             {/* Social Links */}
             <div>
-              <h4 className="text-lg font-semibold mb-4 text-white">Follow Us</h4>
-              <div className="flex space-x-4">
+              <h4 className="text-base font-semibold mb-4 text-white text-left">Follow Us</h4>
+              <div className="flex space-x-4 justify-start">
                 {socialLinks.map((social) => (
                   <a
                     key={social.name}
                     href={social.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group p-3 bg-slate-800 rounded-lg hover:bg-slate-700 transition-all duration-200 hover:scale-105"
+                    className="group p-2 bg-slate-800 rounded-full hover:bg-slate-700 transition-all duration-200 hover:scale-110"
                     aria-label={`Follow us on ${social.name}`}
                   >
                     <div className="text-slate-400 group-hover:text-brand-400 transition-colors duration-200">
@@ -186,12 +196,13 @@ const Footer: React.FC = () => {
             </div>
           </div>
 
-          {/* Footer Sections */}
+          {/* Footer Sections (Learn, Support, Company, Legal) - Each takes 1 column on large screens */}
           {footerSections.map((section) => (
             <div key={section.title} className="col-span-1">
-              <h4 className="text-lg font-semibold mb-6 text-white relative">
+              <h4 className="text-base font-semibold mb-6 text-white relative">
                 {section.title}
-                <div className="absolute -bottom-2 left-0 w-8 h-0.5 bg-gradient-to-r from-brand-400 to-brand-500 rounded-full"></div>
+                {/* Decorative underline */}
+                <div className="absolute -bottom-2 left-0 w-6 h-0.5 bg-brand-400 rounded-full"></div>
               </h4>
               <ul className="space-y-3">
                 {section.links.map((link) => (
@@ -204,17 +215,6 @@ const Footer: React.FC = () => {
                         className="text-slate-300 hover:text-brand-400 transition-colors duration-200 text-sm flex items-center group"
                       >
                         {link.label}
-                        <svg
-                          className="w-3 h-3 ml-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200"
-                          fill="currentColor"
-                          viewBox="0 0 20 20"
-                        >
-                          <path
-                            fillRule="evenodd"
-                            d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
-                            clipRule="evenodd"
-                          />
-                        </svg>
                       </a>
                     ) : (
                       <Link
@@ -232,85 +232,30 @@ const Footer: React.FC = () => {
         </div>
       </div>
 
-      {/* Features Banner */}
-      <div className="border-t border-slate-700 bg-slate-800/50">
-        <div className="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-brand-500/20 rounded-lg flex items-center justify-center">
-                <svg className="w-4 h-4 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                </svg>
-              </div>
-              <div>
-                <h5 className="font-semibold text-white text-sm">AI-Powered Learning</h5>
-                <p className="text-slate-400 text-xs">Personalized curriculum adapts to your pace</p>
-              </div>
-            </div>
-
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-brand-500/20 rounded-lg flex items-center justify-center">
-                <svg className="w-4 h-4 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                </svg>
-              </div>
-              <div>
-                <h5 className="font-semibold text-white text-sm">Expert Tutors</h5>
-                <p className="text-slate-400 text-xs">Connect with native speakers worldwide</p>
-              </div>
-            </div>
-
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 bg-brand-500/20 rounded-lg flex items-center justify-center">
-                <svg className="w-4 h-4 text-brand-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                </svg>
-              </div>
-              <div>
-                <h5 className="font-semibold text-white text-sm">Multiple Dialects</h5>
-                <p className="text-slate-400 text-xs">Egyptian, Levantine, Gulf, and more</p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
       {/* Bottom Bar */}
       <div className="border-t border-slate-700 bg-slate-900">
         <div className="max-w-7xl mx-auto px-4 py-6 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
-            <div className="flex flex-col md:flex-row items-center space-y-2 md:space-y-0 md:space-x-6">
-              <p className="text-slate-400 text-sm">
-                © {currentYear} Lahja. All rights reserved.
-              </p>
-              <div className="flex items-center space-x-4 text-xs text-slate-500">
-                <span>Made with ❤️ for Arabic learners</span>
-                <span>•</span>
-                <span>Powered by AI</span>
-              </div>
-            </div>
 
-            <div className="flex items-center space-x-6">
-              <div className="flex items-center space-x-2">
-                <div className="w-2 h-2 bg-brand-400 rounded-full animate-pulse"></div>
-                <span className="text-xs text-slate-400">All systems operational</span>
-              </div>
+            <p className="text-slate-400 text-sm">
+              © {currentYear} Lahja. All rights reserved. | Powered by AI
+            </p>
 
-              <button
-                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-                className="p-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors duration-200 group"
-                aria-label="Back to top"
+            <button
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="p-2 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors duration-200 group flex items-center space-x-2"
+              aria-label="Back to top"
+            >
+              <span className="text-xs text-slate-400 group-hover:text-brand-400 hidden sm:inline">Back to Top</span>
+              <svg
+                className="w-4 h-4 text-slate-400 group-hover:text-brand-400 transition-colors duration-200"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
               >
-                <svg
-                  className="w-4 h-4 text-slate-400 group-hover:text-brand-400 transition-colors duration-200"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 10l7-7m0 0l7 7m-7-7v18" />
-                </svg>
-              </button>
-            </div>
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 10l7-7m0 0l7 7m-7-7v18" />
+              </svg>
+            </button>
           </div>
         </div>
       </div>

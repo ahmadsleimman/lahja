@@ -1,350 +1,312 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { useAuth } from '../contexts/AuthContext';
-import { useSiteContent } from '../contexts/SiteContentContext';
-import ApiService from '../services/apiService';
+﻿/**
+ * AIChat Page
+ *
+ * API endpoints used:
+ *   GET  /api/ai/chat-instances/          â€“ list chat instances (on mount)
+ *   POST /api/ai/chat-instances/          â€“ open new chat (deducts 0.5 credits)
+ *   GET  /api/ai/chat-instances/{pk}/     â€“ load messages for a chat
+ *   POST /api/ai/chat-instances/{pk}/send/â€“ send a message (3-tier AI router)
+ *   GET  /api/ai/credits/balance/         â€“ credit balance (on mount)
+ *
+ * State: Redux ai slice (chatInstances, messages, lastTier, lastFromCache, creditBalance)
+ * Hook:  useAIChat
+ */
 
-interface ChatMessage {
-  id: string;
-  message: string;
-  response: string;
-  timestamp: string;
-  message_type: 'general' | 'word_explanation' | 'verb_conjugation';
+import React, { useEffect, useRef, useState, KeyboardEvent } from 'react';
+import { useAIChat } from '../hooks/useAIChat';
+import TierBadge from '../components/widgets/TierBadge';
+import PageLoader from '../components/ui/PageLoader';
+import { MAX_CHAT_MESSAGES } from '../types/ai';
+import type { AIChatMessage, AITier } from '../types/ai';
+
+// â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+const formatTime = (iso: string) =>
+  new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+// â”€â”€ Message Bubble â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+interface BubbleProps {
+  msg: AIChatMessage;
+  isLast: boolean;
+  lastTier: AITier | null;
+  lastFromCache: boolean;
 }
 
-interface ChatSession {
-  id: string;
-  title: string;
-  created_at: string;
-  messages: ChatMessage[];
-}
-
-const AIChat: React.FC = () => {
-  const { user } = useAuth();
-  const [loading, setLoading] = useState(false);
-  const [sessions, setSessions] = useState<ChatSession[]>([]);
-  const [currentSession, setCurrentSession] = useState<ChatSession | null>(null);
-  const [message, setMessage] = useState('');
-  const [isTyping, setIsTyping] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const siteContent = useSiteContent();
-  const [pageContent, setPageContent] = useState<{ title?: string; content?: string } | null>(null);
-
-  useEffect(() => {
-    loadChatSessions();
-  }, []);
-
-  useEffect(() => {
-    // Load AI chat page content from DB if available
-    (async () => {
-      try {
-        const c = await siteContent.getContent('ai_chat');
-        if (c) setPageContent({ title: c.title, content: c.content });
-      } catch (err) {
-        // silently ignore
-      }
-    })();
-  }, []);
-
-  useEffect(() => {
-    scrollToBottom();
-  }, [currentSession?.messages]);
-
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const loadChatSessions = async () => {
-    try {
-      setLoading(true);
-      const response = await ApiService.AIChatService.getChatSessions();
-      setSessions(response.results || response);
-      if (response.length > 0) {
-        setCurrentSession(response[0]);
-      }
-    } catch (error) {
-      console.error('Error loading chat sessions:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const createNewSession = async () => {
-    try {
-      const response = await ApiService.AIChatService.createChatSession({
-        title: 'New Arabic Practice Session'
-      });
-      setSessions(prev => [response, ...prev]);
-      setCurrentSession(response);
-    } catch (error) {
-      console.error('Error creating chat session:', error);
-    }
-  };
-
-  const sendMessage = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!message.trim() || !currentSession) return;
-
-    try {
-      setIsTyping(true);
-      const response = await ApiService.AIChatService.sendMessage(currentSession.id, message);
-
-      // Update current session with new message
-      setCurrentSession(prev => prev ? {
-        ...prev,
-        messages: [...prev.messages, response]
-      } : null);
-
-      setMessage('');
-    } catch (error) {
-      console.error('Error sending message:', error);
-    } finally {
-      setIsTyping(false);
-    }
-  };
-
-  const explainWord = async (word: string) => {
-    try {
-      setIsTyping(true);
-      const response = await ApiService.AIChatService.explainWord(word);
-
-      if (currentSession) {
-        const newMessage = {
-          id: Date.now().toString(),
-          message: `Explain the word: ${word}`,
-          response: response.explanation,
-          timestamp: new Date().toISOString(),
-          message_type: 'word_explanation' as const
-        };
-
-        setCurrentSession(prev => prev ? {
-          ...prev,
-          messages: [...prev.messages, newMessage]
-        } : null);
-      }
-    } catch (error) {
-      console.error('Error explaining word:', error);
-    } finally {
-      setIsTyping(false);
-    }
-  };
-
-  const conjugateVerb = async (verb: string, tense?: string) => {
-    try {
-      setIsTyping(true);
-      const response = await ApiService.AIChatService.conjugateVerb(verb, tense);
-
-      if (currentSession) {
-        const newMessage = {
-          id: Date.now().toString(),
-          message: `Conjugate verb: ${verb}${tense ? ` (${tense})` : ''}`,
-          response: response.conjugation,
-          timestamp: new Date().toISOString(),
-          message_type: 'verb_conjugation' as const
-        };
-
-        setCurrentSession(prev => prev ? {
-          ...prev,
-          messages: [...prev.messages, newMessage]
-        } : null);
-      }
-    } catch (error) {
-      console.error('Error conjugating verb:', error);
-    } finally {
-      setIsTyping(false);
-    }
-  };
-
-  const formatTimestamp = (timestamp: string) => {
-    const date = new Date(timestamp);
-    return date.toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-emerald-50">
-        <div className="flex items-center justify-center py-20">
-          <div className="text-center">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600 mb-4"></div>
-            <p className="text-emerald-600 font-medium">Loading AI chat...</p>
-          </div>
-        </div>
-      </div>
-    );
-  }
+const MessageBubble: React.FC<BubbleProps> = ({ msg, isLast, lastTier, lastFromCache }) => {
+  const isUser = msg.role === 'user';
+  const isOptimistic = msg.id < 0;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-emerald-50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 flex items-center">
-            {pageContent?.title ? pageContent.title : '🤖 AI Arabic Assistant'}
-          </h1>
-          <p className="text-gray-600 mt-1">
-            {pageContent?.content ? pageContent.content : 'Practice Arabic, get word explanations, and improve your language skills'}
-          </p>
+    <div className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
+      <div
+        className={`max-w-xs lg:max-w-md px-4 py-2 rounded-2xl ${
+          isUser
+            ? 'bg-gray-900 text-white rounded-br-sm'
+            : 'bg-gray-100 text-gray-900 rounded-bl-sm'
+        } ${isOptimistic ? 'opacity-60' : ''}`}
+      >
+        <p className="text-sm whitespace-pre-wrap">{msg.content}</p>
+        <div className="flex items-center gap-2 mt-1">
+          <span className="text-xs text-gray-400">{formatTime(msg.created_at)}</span>
+          {!isUser && isLast && lastTier !== null && (
+            <TierBadge tier={lastTier} fromCache={lastFromCache} />
+          )}
         </div>
+      </div>
+    </div>
+  );
+};
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 h-[600px]">
-          {/* Sessions Sidebar */}
-          <div className="lg:col-span-1 bg-white rounded-xl shadow-sm border border-gray-100">
-            <div className="p-4 border-b border-gray-100">
-              <div className="flex items-center justify-between">
-                <h2 className="font-semibold text-gray-900">Chat Sessions</h2>
-                <button
-                  onClick={createNewSession}
-                  className="bg-emerald-600 hover:bg-emerald-700 text-white p-2 rounded-lg text-sm transition-colors"
-                >
-                  ✚
-                </button>
+// â”€â”€ Typing Indicator â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+const TypingIndicator: React.FC = () => (
+  <div className="flex justify-start">
+    <div className="bg-gray-100 rounded-2xl rounded-bl-sm px-4 py-3">
+      <div className="flex space-x-1">
+        {[0, 100, 200].map((delay) => (
+          <div
+            key={delay}
+            className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"
+            style={{ animationDelay: `${delay}ms` }}
+          />
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+// â”€â”€ Main Component â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+const AIChat: React.FC = () => {
+  const chat = useAIChat();
+  const [draft, setDraft] = useState('');
+  const [localError, setLocalError] = useState<string | null>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [chat.activeMessages]);
+
+  const handleNewChat = async () => {
+    setLocalError(null);
+    const result = await chat.startNewChat();
+    if (result.error) setLocalError(result.error);
+  };
+
+  const handleSend = async (e?: React.FormEvent) => {
+    e?.preventDefault();
+    const content = draft.trim();
+    if (!content || !chat.canSend) return;
+    setDraft('');
+    setLocalError(null);
+    const result = await chat.send(content);
+    if (result?.error) setLocalError(result.error);
+  };
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
+    }
+  };
+
+  if (chat.isProcessing && chat.chatInstances.length === 0) {
+    return <PageLoader variant="ai" message="Loading AI chat..." />;
+  }
+
+  const error = localError ?? chat.error;
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header */}
+        <div className="mb-6 flex items-center justify-between">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">ðŸ¤– AI Arabic Coach</h1>
+            <p className="text-gray-500 text-sm mt-1">
+              3-tier AI routing: cache â†’ Haiku â†’ Smart
+            </p>
+          </div>
+          {chat.creditBalance !== null && (
+            <div className="text-right">
+              <div className="text-xs text-gray-500">Credits</div>
+              <div className={`text-lg font-bold ${chat.creditBalance < 0.5 ? 'text-red-600' : 'text-gray-900'}`}>
+                {chat.creditBalance.toFixed(1)}
               </div>
             </div>
-            <div className="p-4 space-y-2 overflow-y-auto">
-              {sessions.map((session) => (
-                <div
-                  key={session.id}
-                  onClick={() => setCurrentSession(session)}
-                  className={`p-3 rounded-lg cursor-pointer transition-colors ${
-                    currentSession?.id === session.id
-                      ? 'bg-emerald-50 border border-emerald-200'
+          )}
+        </div>
+
+        {/* Error banner */}
+        {error && (
+          <div className="mb-4 bg-red-50 border border-red-200 text-red-700 rounded-lg px-4 py-3 text-sm flex items-center gap-2">
+            <span>âš ï¸</span>
+            <span>{error}</span>
+            <button className="ml-auto text-red-400 hover:text-red-600" onClick={() => setLocalError(null)}>âœ•</button>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 h-[680px]">
+
+          {/* Sidebar */}
+          <div className="lg:col-span-1 bg-white rounded-xl shadow-sm border border-gray-100 flex flex-col">
+            <div className="p-4 border-b border-gray-100 flex items-center justify-between">
+              <h2 className="font-semibold text-gray-900 text-sm">Conversations</h2>
+              <button
+                onClick={handleNewChat}
+                disabled={chat.isProcessing}
+                className="w-7 h-7 flex items-center justify-center rounded-lg text-white text-sm disabled:opacity-50"
+                style={{ backgroundColor: '#006D77' }}
+                title="New chat (0.5 credits)"
+              >+</button>
+            </div>
+            <div className="flex-1 overflow-y-auto p-3 space-y-1.5">
+              {chat.chatInstances.length === 0 && (
+                <div className="text-center py-10 text-gray-400">
+                  <div className="text-4xl mb-2">ðŸ’¬</div>
+                  <p className="text-xs">No chats yet</p>
+                  <p className="text-xs mt-1">0.5 credits per chat</p>
+                </div>
+              )}
+              {chat.chatInstances.map((inst) => (
+                <button
+                  key={inst.id}
+                  onClick={() => chat.selectChat(inst.id)}
+                  className={`w-full text-left p-3 rounded-lg transition-colors ${
+                    chat.activeChatId === inst.id
+                      ? 'bg-gray-100 border border-gray-300'
                       : 'hover:bg-gray-50 border border-transparent'
                   }`}
                 >
-                  <div className="font-medium text-gray-900 text-sm truncate">
-                    {session.title}
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-medium text-gray-800 truncate">
+                      {inst.dialect_name ?? `Chat #${inst.id}`}
+                    </span>
+                    <span className={`ml-1 text-xs px-1.5 py-0.5 rounded-full flex-shrink-0 ${
+                      inst.status === 'active' ? 'bg-green-100 text-green-600' :
+                      inst.status === 'limit_reached' ? 'bg-orange-100 text-orange-600' :
+                      'bg-gray-100 text-gray-500'
+                    }`}>
+                      {inst.status === 'limit_reached' ? 'full' : inst.status}
+                    </span>
                   </div>
-                  <div className="text-xs text-gray-500 mt-1">
-                    {new Date(session.created_at).toLocaleDateString()}
+                  <div className="text-xs text-gray-400 mt-0.5">
+                    {inst.message_count} / {MAX_CHAT_MESSAGES} messages
                   </div>
-                </div>
+                </button>
               ))}
-              {sessions.length === 0 && (
-                <div className="text-center py-8 text-gray-500">
-                  <div className="text-4xl mb-2">💬</div>
-                  <div className="text-sm">No chat sessions yet</div>
-                </div>
-              )}
             </div>
           </div>
 
           {/* Chat Area */}
           <div className="lg:col-span-3 bg-white rounded-xl shadow-sm border border-gray-100 flex flex-col">
-            {currentSession ? (
+            {chat.activeInstance ? (
               <>
-                {/* Chat Header */}
-                <div className="p-4 border-b border-gray-100 bg-gradient-to-r from-emerald-500 to-teal-500 text-white rounded-t-xl">
-                  <h3 className="font-semibold">{currentSession.title}</h3>
-                  <p className="text-sm opacity-90">
-                    Started {new Date(currentSession.created_at).toLocaleDateString()}
-                  </p>
+                {/* Chat header */}
+                <div className="px-5 py-3 rounded-t-xl flex items-center justify-between text-white" style={{ backgroundColor: '#006D77' }}>
+                  <div>
+                    <h3 className="font-semibold">{chat.activeInstance.dialect_name ?? 'AI Dialect Coach'}</h3>
+                    <p className="text-xs opacity-80">{chat.messagesRemaining} messages remaining</p>
+                  </div>
+                  {chat.lastTier !== null && (
+                    <TierBadge tier={chat.lastTier} fromCache={chat.lastFromCache} className="bg-white/20 text-white border border-white/30" />
+                  )}
                 </div>
 
-                {/* Quick Actions */}
-                <div className="p-4 border-b border-gray-100 bg-gray-50">
-                  <div className="text-sm font-medium text-gray-700 mb-2">Quick Actions:</div>
-                  <div className="flex flex-wrap gap-2">
-                    <button
-                      onClick={() => explainWord('مرحبا')}
-                      className="bg-blue-100 hover:bg-blue-200 text-blue-800 px-3 py-1 rounded-full text-xs transition-colors"
-                    >
-                      Explain "مرحبا"
-                    </button>
-                    <button
-                      onClick={() => conjugateVerb('كتب')}
-                      className="bg-purple-100 hover:bg-purple-200 text-purple-800 px-3 py-1 rounded-full text-xs transition-colors"
-                    >
-                      Conjugate "كتب"
-                    </button>
-                    <button
-                      onClick={() => setMessage("How do I say 'thank you' in Arabic?")}
-                      className="bg-green-100 hover:bg-green-200 text-green-800 px-3 py-1 rounded-full text-xs transition-colors"
-                    >
-                      Common Phrases
-                    </button>
+                {/* Limit warning */}
+                {chat.isAtLimit && (
+                  <div className="bg-orange-50 border-b border-orange-100 px-4 py-2 text-xs text-orange-700 flex items-center gap-2">
+                    <span>âš ï¸</span>
+                    <span>
+                      25-message limit reached.{' '}
+                      <button className="underline font-medium" onClick={handleNewChat}>Open a new chat</button>
+                      {' '}(0.5 credits).
+                    </span>
                   </div>
+                )}
+
+                {/* Quick action chips */}
+                <div className="px-4 py-2 border-b border-gray-100 bg-gray-50 flex flex-wrap gap-1.5">
+                  {[
+                    "How do I say 'thank you' in this dialect?",
+                    'Give me a beginner phrase to practice',
+                    'Explain hollow verbs in Arabic',
+                  ].map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => setDraft(s)}
+                      className="text-xs bg-white border border-gray-200 hover:border-gray-300 text-gray-600 px-2.5 py-1 rounded-full transition-colors"
+                    >
+                      {s.length > 40 ? s.slice(0, 38) + 'â€¦' : s}
+                    </button>
+                  ))}
                 </div>
 
                 {/* Messages */}
-                <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                  {currentSession.messages.map((msg) => (
-                    <div key={msg.id} className="space-y-3">
-                      {/* User Message */}
-                      <div className="flex justify-end">
-                        <div className="max-w-xs lg:max-w-md bg-emerald-600 text-white rounded-lg px-4 py-2">
-                          <div className="text-sm">{msg.message}</div>
-                          <div className="text-xs opacity-75 mt-1">
-                            {formatTimestamp(msg.timestamp)}
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* AI Response */}
-                      <div className="flex justify-start">
-                        <div className="max-w-xs lg:max-w-md bg-gray-100 rounded-lg px-4 py-2">
-                          <div className="text-sm text-gray-900 whitespace-pre-wrap">{msg.response}</div>
-                          <div className="text-xs text-gray-500 mt-1">
-                            AI • {formatTimestamp(msg.timestamp)}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-
-                  {isTyping && (
-                    <div className="flex justify-start">
-                      <div className="max-w-xs lg:max-w-md bg-gray-100 rounded-lg px-4 py-2">
-                        <div className="flex space-x-1">
-                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
-                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                          <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
-                        </div>
-                      </div>
+                <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+                  {chat.activeMessages.length === 0 && !chat.isSendingMessage && (
+                    <div className="text-center text-gray-400 mt-16">
+                      <div className="text-4xl mb-2">ðŸŒ™</div>
+                      <p className="text-sm">Start the conversation in Arabicâ€¦</p>
                     </div>
                   )}
-
+                  {chat.activeMessages
+                    .filter((m) => m.role !== 'system')
+                    .map((msg, idx, arr) => (
+                      <MessageBubble
+                        key={msg.id}
+                        msg={msg}
+                        isLast={idx === arr.length - 1}
+                        lastTier={chat.lastTier}
+                        lastFromCache={chat.lastFromCache}
+                      />
+                    ))}
+                  {chat.isSendingMessage && <TypingIndicator />}
                   <div ref={messagesEndRef} />
                 </div>
 
-                {/* Message Input */}
+                {/* Input */}
                 <div className="p-4 border-t border-gray-100">
-                  <form onSubmit={sendMessage} className="flex space-x-2">
-                    <input
-                      type="text"
-                      value={message}
-                      onChange={(e) => setMessage(e.target.value)}
-                      placeholder="Ask about Arabic words, grammar, or start a conversation..."
-                      className="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent"
-                      disabled={isTyping}
+                  <form onSubmit={handleSend} className="flex gap-2 items-end">
+                    <textarea
+                      rows={1}
+                      value={draft}
+                      onChange={(e) => setDraft(e.target.value)}
+                      onKeyDown={handleKeyDown}
+                      placeholder={chat.isAtLimit ? 'Chat limit reached â€” start a new chat' : 'Type in Arabic or Englishâ€¦ (Enter to send)'}
+                      disabled={!chat.canSend}
+                      className="flex-1 resize-none border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent disabled:bg-gray-50 disabled:text-gray-400"
+                      style={{ maxHeight: '120px' }}
                     />
                     <button
                       type="submit"
-                      disabled={!message.trim() || isTyping}
-                      className="bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 text-white px-6 py-2 rounded-lg font-medium transition-colors"
-                    >
-                      Send
-                    </button>
+                      disabled={!draft.trim() || !chat.canSend}
+                      className="flex-shrink-0 px-5 py-2.5 rounded-xl text-sm font-medium text-white transition-colors disabled:bg-gray-300"
+                      style={{ backgroundColor: chat.canSend && draft.trim() ? '#006D77' : undefined }}
+                    >Send</button>
                   </form>
+                  <p className="text-xs text-gray-400 mt-1.5 text-right">Shift+Enter for new line</p>
                 </div>
               </>
             ) : (
-              <div className="flex items-center justify-center h-full text-center">
-                <div>
-                  <div className="text-6xl mb-4">🤖</div>
-                  <h3 className="text-xl font-semibold text-gray-900 mb-2">
-                    Welcome to AI Arabic Assistant!
-                  </h3>
-                  <p className="text-gray-600 mb-4">
-                    Start a new conversation to practice Arabic, get word explanations, and improve your skills.
-                  </p>
-                  <button
-                    onClick={createNewSession}
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-lg font-medium transition-colors"
-                  >
-                    Start New Conversation
-                  </button>
-                </div>
+              <div className="flex-1 flex flex-col items-center justify-center text-center px-8">
+                <div className="text-6xl mb-4">ðŸ¤–</div>
+                <h3 className="text-xl font-semibold text-gray-900 mb-2">Ready to practice Arabic?</h3>
+                <p className="text-gray-500 text-sm mb-6 max-w-xs">
+                  Each chat supports up to 25 messages. AI responses are tiered: cache â†’ Haiku â†’ Smart.
+                </p>
+                <button
+                  onClick={handleNewChat}
+                  disabled={chat.isProcessing}
+                  className="px-6 py-3 rounded-xl text-white font-medium transition-colors disabled:opacity-50"
+                  style={{ backgroundColor: '#006D77' }}
+                >
+                  {chat.isProcessing ? 'Openingâ€¦' : 'Start New Chat (0.5 credits)'}
+                </button>
+                {chat.creditBalance !== null && chat.creditBalance < 0.5 && (
+                  <p className="text-red-500 text-xs mt-3">Insufficient credits. Purchase a bundle to top up.</p>
+                )}
               </div>
             )}
           </div>
@@ -355,4 +317,3 @@ const AIChat: React.FC = () => {
 };
 
 export default AIChat;
-

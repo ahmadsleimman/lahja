@@ -1,19 +1,46 @@
 /* Import the comprehensive design system */
 @import './styles/design-system.css';
+/* AI Feature pages */
+@import './styles/AIChatInstancePage.css';
+@import './styles/AICoursesPage.css';
+@import './styles/widgets.css';
+
+/* ===== MODERN HERITAGE PALETTE — CSS Custom Properties ===== */
+:root {
+  /* Primary: Deep Teal — main buttons, navigation, primary headings */
+  --color-primary: #006D77;
+  /* Secondary: Terracotta — CTA buttons, highlights, badges */
+  --color-secondary: #E29578;
+  /* Background: Soft Cream — reduces eye strain */
+  --color-bg: #F8F5F0;
+  /* Text: Charcoal — softer than pure black, sophisticated */
+  --color-text: #2B2D42;
+  /* Accent: Muted Gold — star ratings, progress markers, subtle icons */
+  --color-accent: #EDC06A;
+  /* Feedback: Success */
+  --color-success: #769656;
+  /* Feedback: Error (soft brick red, terracotta family) */
+  --color-error: #C96E6E;
+}
 
 /* Custom styles */
-html, body, #root {
+html,
+body,
+#root {
   margin: 0;
   padding: 0;
   font-family: 'Playfair Display', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 /* Arabic text styling */
 .arabic-text {
   font-family: 'Scheherazade New', 'Amiri', serif;
-  font-size: 0.95em; /* Slightly smaller than default */
+  font-size: 0.95em;
+  /* Slightly smaller than default */
   line-height: 1.6;
 }
 
@@ -23,8 +50,8 @@ html, body, #root {
   overflow: hidden;
 }
 
-.chat-page html, 
-.chat-page body, 
+.chat-page html,
+.chat-page body,
 .chat-page #root {
   height: 100%;
   overflow: hidden;
@@ -41,6 +68,7 @@ code {
     opacity: 0;
     transform: translateY(20px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -48,9 +76,12 @@ code {
 }
 
 @keyframes pulse-slow {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.7;
   }
+
   50% {
     opacity: 0.9;
   }
@@ -82,9 +113,11 @@ html {
   0% {
     background-position: 0% 50%;
   }
+
   50% {
     background-position: 100% 50%;
   }
+
   100% {
     background-position: 0% 50%;
   }

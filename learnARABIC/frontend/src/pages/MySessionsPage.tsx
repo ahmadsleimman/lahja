@@ -1,378 +1,460 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { useGetSessionsQuery, useGetBookingsQuery } from '../services/api';
+﻿import {
+  ArrowLeftIcon,
+  CalendarIcon,
+  ClockIcon,
+  CpuChipIcon,
+  MicrophoneIcon,
+  UserIcon,
+  VideoCameraIcon,
+} from '@heroicons/react/24/outline';
+import React, { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import PageLoader from '../components/ui/PageLoader';
+import { apiEndpoints } from '../config/apiEndpoints';
 
 interface Session {
-  id: string;
-  tutor: {
-    first_name: string;
-    last_name: string;
-    avatar: string;
-  };
-  session_type: string;
-  title: string;
-  scheduled_at: string;
-  duration_minutes: number;
+  id: number;
+  student: number;
+  student_name: string;
+  lp: number;
+  lp_name: string;
+  student_bundle: number | null;
+  dialect: number | null;
+  dialect_name: string;
+  start_time: string;
+  end_time: string;
   status: string;
-  meeting_url: string;
-  price: number;
-  currency: string;
+  meeting_link: string | null;
+  created_at: string;
 }
 
-interface Booking {
-  id: string;
-  tutor: {
-    first_name: string;
-    last_name: string;
-    avatar: string;
-  };
-  session_type: string;
-  status: string;
-  created_at: string;
-  requested_times: any[];
+interface AISession {
+  id: number;
+  session_type: 'voice' | 'video';
+  status: 'scheduled' | 'active' | 'completed' | 'failed';
+  scheduled_for: string | null;
+  started_at: string | null;
+  ended_at: string | null;
+  credit_charge: string;
 }
+
+type Tab = 'upcoming' | 'ai' | 'past';
 
 const MySessionsPage: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<'upcoming' | 'past' | 'bookings'>('upcoming');
-  
-  // RTK Query hooks
-  const { data: sessionsData, isLoading: sessionsLoading, refetch: refetchSessions } = useGetSessionsQuery();
-  const { data: bookingsData, isLoading: bookingsLoading } = useGetBookingsQuery();
-  
-  const sessions = sessionsData || [];
-  const bookings = bookingsData || [];
-  const loading = sessionsLoading || bookingsLoading;
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [sessions, setSessions] = useState<Session[]>([]);
+  const [aiSessions, setAiSessions] = useState<AISession[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState<Tab>('upcoming');
+  const [cancellingId, setCancellingId] = useState<number | null>(null);
+  const [confirmCancelId, setConfirmCancelId] = useState<number | null>(null);
+  const [now, setNow] = useState(new Date());
+  const userTimezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 
+  // Tick every 30 s so "join" buttons appear without refresh
+  useEffect(() => {
+    const id = setInterval(() => setNow(new Date()), 30_000);
+    return () => clearInterval(id);
+  }, []);
 
+  useEffect(() => {
+    Promise.all([fetchSessions(), fetchAISessions()]).finally(() => setLoading(false));
+  }, []);
 
-  const cancelSession = async (sessionId: string) => {
-    // Use window.confirm to avoid ESLint error
-    if (!window.confirm('Are you sure you want to cancel this session?')) return;
+  useEffect(() => {
+    if (location.state?.refresh) fetchSessions();
+  }, [location.state]);
 
+  const authHeaders = () => ({ 'Authorization': `Bearer ${localStorage.getItem('access_token')}` });
+
+  const fetchSessions = async () => {
     try {
-      const token = localStorage.getItem('access_token');
-      const response = await fetch(`http://localhost:8000/api/courses/sessions/${sessionId}/cancel/`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json',
-        },
-      });
-
-      if (response.ok) {
-        window.alert('Session cancelled successfully');
-        refetchSessions();
+      const res = await fetch(apiEndpoints.tutoring.mySessions, { headers: authHeaders() });
+      if (res.ok) {
+        const data = await res.json();
+        setSessions(Array.isArray(data) ? data : data.results || []);
       }
-    } catch (error) {
-      console.error('Error cancelling session:', error);
-      window.alert('Error cancelling session');
-    }
+    } catch { /* ignore */ }
   };
 
-  const joinSession = (session: Session) => {
-    if (session.meeting_url) {
-      window.open(session.meeting_url, '_blank');
-    } else {
-      window.alert('Meeting link not available yet');
-    }
+  const fetchAISessions = async () => {
+    try {
+      const res = await fetch(apiEndpoints.ai.aiSessions.list, { headers: authHeaders() });
+      if (res.ok) {
+        const data = await res.json();
+        setAiSessions(Array.isArray(data) ? data : data.results ?? []);
+      }
+    } catch { /* ignore */ }
   };
 
-  const formatDateTime = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      weekday: 'long',
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
+  const cancelSession = async (id: number) => {
+    setCancellingId(id);
+    try {
+      const res = await fetch(`${apiEndpoints.tutoring.mySessions}${id}/`, {
+        method: 'PATCH',
+        headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'cancelled' }),
+      });
+      if (res.ok) setSessions(prev => prev.map(s => s.id === id ? { ...s, status: 'cancelled' } : s));
+    } catch { /* ignore */ }
+    finally { setCancellingId(null); setConfirmCancelId(null); }
   };
 
-  const getStatusColor = (status: string) => {
+  const formatDate = (iso: string) => {
+    const d = new Date(iso);
+    return isNaN(d.getTime()) ? 'â€”' : d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  };
+  const formatTime = (iso: string) => {
+    const d = new Date(iso);
+    return isNaN(d.getTime()) ? 'â€”' : d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+  };
+  const getDurationMinutes = (start: string, end: string) => {
+    const diff = new Date(end).getTime() - new Date(start).getTime();
+    return isNaN(diff) || diff <= 0 ? null : Math.round(diff / 60000);
+  };
+  const isCancelledStatus = (s: string) => {
+    const n = (s ?? '').toLowerCase();
+    return n === 'cancelled' || n === 'canceled' || n.startsWith('cancelled') || n.startsWith('canceled');
+  };
+  const isUpcoming = (iso: string) => new Date(iso) > now;
+
+  const getStatusBadge = (status: string) => {
     switch (status) {
-      case 'confirmed': return 'text-green-600 bg-green-100';
-      case 'scheduled': return 'text-blue-600 bg-blue-100';
-      case 'completed': return 'text-gray-600 bg-gray-100';
-      case 'cancelled_student': return 'text-red-600 bg-red-100';
-      case 'cancelled_tutor': return 'text-red-600 bg-red-100';
-      case 'pending': return 'text-yellow-600 bg-yellow-100';
-      case 'accepted': return 'text-green-600 bg-green-100';
-      case 'declined': return 'text-red-600 bg-red-100';
-      default: return 'text-gray-600 bg-gray-100';
+      case 'confirmed': case 'scheduled': return 'bg-[#e6f4f5] text-[#006D77]';
+      case 'pending': return 'bg-yellow-50 text-yellow-700';
+      case 'in_progress': case 'active': return 'bg-emerald-50 text-emerald-700';
+      case 'completed': return 'bg-gray-100 text-gray-600';
+      case 'failed': return 'bg-red-50 text-red-600';
+      default: return isCancelledStatus(status) ? 'bg-red-50 text-red-500' : 'bg-gray-100 text-gray-600';
     }
   };
 
-  const upcomingSessions = sessions.filter(s => 
-    ['scheduled', 'confirmed'].includes(s.status) && 
-    new Date(s.scheduled_at) >= new Date()
-  );
+  // AI session join window: 15 min before scheduled time until session is completed
+  const aiSessionJoinable = (s: AISession) => {
+    if (s.status === 'completed' || s.status === 'failed') return false;
+    if (!s.scheduled_for) return s.status === 'active';
+    const t = new Date(s.scheduled_for).getTime();
+    return now.getTime() >= t - 15 * 60 * 1000;
+  };
 
-  const pastSessions = sessions.filter(s => 
-    s.status === 'completed' || 
-    new Date(s.scheduled_at) < new Date()
-  );
+  const upcomingSessions = sessions.filter(s => isUpcoming(s.start_time) && !isCancelledStatus(s.status));
+  const pastSessions = sessions.filter(s => !isUpcoming(s.start_time) || isCancelledStatus(s.status));
+  const displaySessions = activeTab === 'upcoming' ? upcomingSessions : activeTab === 'past' ? pastSessions : [];
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600"></div>
-      </div>
-    );
-  }
+  // Sort AI sessions: scheduled first, then completed/failed
+  const sortedAISessions = [...aiSessions].sort((a, b) => {
+    if (!a.scheduled_for && !b.scheduled_for) return 0;
+    if (!a.scheduled_for) return 1;
+    if (!b.scheduled_for) return -1;
+    return new Date(a.scheduled_for).getTime() - new Date(b.scheduled_for).getTime();
+  });
+
+  if (loading) return <PageLoader variant="sessions" message="Loading your sessions..." />;
+
+  const tabs: { id: Tab; label: string; count: number; color: string }[] = [
+    { id: 'upcoming', label: 'Upcoming Tutor', count: upcomingSessions.length, color: '#006D77' },
+    { id: 'ai', label: 'AI Sessions', count: aiSessions.filter(s => s.status !== 'completed' && s.status !== 'failed').length, color: '#6366F1' },
+    { id: 'past', label: 'Past', count: pastSessions.length, color: '#6B7280' },
+  ];
 
   return (
-    <div className="flex min-h-screen bg-gray-50">
-      {/* Sidebar */}
-      <div className="w-64 bg-white shadow-sm">
-        <div className="p-6">
-          <div className="flex items-center space-x-3 mb-8">
-            <div className="w-10 h-10 bg-gradient-to-br from-emerald-600 to-emerald-700 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-lg">ع</span>
-            </div>
-            <span className="text-gray-800 font-semibold">LearnArabic AI</span>
-          </div>
+    <div className="min-h-screen" style={{ backgroundColor: '#F8F5F0' }}>
 
-          <nav className="space-y-2">
-            <Link
-              to="/dashboard"
-              className="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-gray-50"
-            >
-              <span>🏠</span>
-              <span>Home</span>
-            </Link>
-            <Link
-              to="/booking"
-              className="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-gray-50"
-            >
-              <span>📅</span>
-              <span>Booking</span>
-            </Link>
-            <Link
-              to="/my-sessions"
-              className="flex items-center space-x-3 px-4 py-3 rounded-lg bg-yellow-100 text-gray-800 font-medium"
-            >
-              <span>💬</span>
-              <span>My Sessions</span>
-            </Link>
-            <Link
-              to="/courses"
-              className="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-gray-50"
-            >
-              <span>📚</span>
-              <span>Courses</span>
-            </Link>
-            <Link
-              to="/placement-tests"
-              className="flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-600 hover:bg-gray-50"
-            >
-              <span>📝</span>
-              <span>Placement Tests</span>
-            </Link>
-          </nav>
+      {/* Header */}
+      <div className="bg-white shadow-sm border-b" style={{ borderColor: '#E5E0D8', borderTop: '3px solid #006D77' }}>
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-5">
+          <button
+            onClick={() => navigate('/dashboard')}
+            className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold mb-4 transition-all"
+            style={{ backgroundColor: '#e6f4f5', color: '#006D77', border: '1.5px solid #006D77' }}
+            onMouseEnter={e => { e.currentTarget.style.backgroundColor = '#006D77'; e.currentTarget.style.color = '#fff'; }}
+            onMouseLeave={e => { e.currentTarget.style.backgroundColor = '#e6f4f5'; e.currentTarget.style.color = '#006D77'; }}
+          >
+            <ArrowLeftIcon className="w-3.5 h-3.5" /> Dashboard
+          </button>
+          <div className="flex items-center justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-black text-[#0F1923]">My Sessions</h1>
+              <p className="text-gray-500 text-sm mt-0.5">Tutor &amp; AI Interview sessions</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => navigate('/ai-sessions')}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold text-white transition-opacity hover:opacity-90"
+                style={{ background: 'linear-gradient(135deg,#006D77,#004e57)' }}
+              >
+                <CpuChipIcon className="w-4 h-4" /> Book AI Session
+              </button>
+              <button
+                onClick={() => navigate('/session-credits')}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-bold text-white transition-opacity hover:opacity-90"
+                style={{ background: 'linear-gradient(135deg,#006D77,#004e57)' }}
+              >
+                <UserIcon className="w-4 h-4" /> Book Tutor
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="flex-1 p-8">
-        <div className="max-w-6xl mx-auto">
-          <h1 className="text-3xl font-bold text-gray-800 mb-8">My Sessions</h1>
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
 
-          {/* Tabs */}
-          <div className="mb-8">
-            <nav className="flex space-x-8 border-b border-gray-200">
-              {[
-                { key: 'upcoming', label: 'Upcoming Sessions', count: upcomingSessions.length },
-                { key: 'past', label: 'Past Sessions', count: pastSessions.length },
-                { key: 'bookings', label: 'Booking Requests', count: bookings.length },
-              ].map((tab) => (
+        {/* Tabs */}
+        <div className="flex gap-1 bg-white rounded-xl border border-gray-200 p-1 mb-6 shadow-sm">
+          {tabs.map(tab => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className="flex-1 flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-sm font-semibold transition-all duration-150"
+              style={activeTab === tab.id
+                ? { background: tab.id === 'ai' ? 'linear-gradient(135deg,#006D77,#004e57)' : tab.id === 'upcoming' ? 'linear-gradient(135deg,#006D77,#004e57)' : '#374151', color: '#fff', boxShadow: '0 2px 8px rgba(0,0,0,0.15)' }
+                : { color: '#6B7280' }}
+            >
+              {tab.id === 'ai' && <CpuChipIcon className="w-4 h-4" />}
+              {tab.id === 'upcoming' && <UserIcon className="w-4 h-4" />}
+              {tab.id === 'past' && <ClockIcon className="w-4 h-4" />}
+              {tab.label}
+              <span
+                className="text-[10px] font-black py-0.5 px-1.5 rounded-full"
+                style={activeTab === tab.id ? { background: 'rgba(255,255,255,0.25)', color: '#fff' } : { background: '#f3f4f6', color: '#6B7280' }}
+              >
+                {tab.count}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        {/* â”€â”€ AI Sessions Tab â”€â”€ */}
+        {activeTab === 'ai' && (
+          <div className="space-y-3">
+            {sortedAISessions.length === 0 ? (
+              <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center">
+                <div className="w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#e6f4f5,#b8dde1)' }}>
+                  <CpuChipIcon className="w-8 h-8 text-[#006D77]" />
+                </div>
+                <h3 className="text-base font-bold text-[#0F1923] mb-1">No AI sessions yet</h3>
+                <p className="text-gray-400 text-sm mb-5">Schedule a voice or video AI interview to practice Arabic</p>
                 <button
-                  key={tab.key}
-                  onClick={() => setActiveTab(tab.key as any)}
-                  className={`py-2 px-1 border-b-2 font-medium text-sm ${
-                    activeTab === tab.key
-                      ? 'border-emerald-500 text-emerald-600'
-                      : 'border-transparent text-gray-500 hover:text-gray-700'
-                  }`}
+                  onClick={() => navigate('/ai-sessions')}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white"
+                  style={{ background: 'linear-gradient(135deg,#006D77,#004e57)' }}
                 >
-                  {tab.label} ({tab.count})
+                  <CpuChipIcon className="w-4 h-4" /> Schedule AI Session
                 </button>
-              ))}
-            </nav>
-          </div>
+              </div>
+            ) : (
+              sortedAISessions.map(s => {
+                const joinable = aiSessionJoinable(s);
+                const scheduled = s.scheduled_for ? new Date(s.scheduled_for) : null;
+                const minsUntil = scheduled ? Math.round((scheduled.getTime() - now.getTime()) / 60000) : null;
+                const isActive = s.status === 'active';
 
-          {/* Content */}
-          <div className="space-y-4">
-            {/* Upcoming Sessions */}
-            {activeTab === 'upcoming' && (
-              <>
-                {upcomingSessions.length === 0 ? (
-                  <div className="bg-white rounded-lg p-12 text-center">
-                    <div className="text-6xl mb-4">📅</div>
-                    <h3 className="text-xl font-semibold text-gray-800 mb-2">No Upcoming Sessions</h3>
-                    <p className="text-gray-600 mb-4">You don't have any sessions scheduled yet.</p>
-                    <Link
-                      to="/booking"
-                      className="bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2 rounded-lg inline-block"
-                    >
-                      Book a Session
-                    </Link>
-                  </div>
-                ) : (
-                  upcomingSessions.map((session) => (
-                    <div key={session.id} className="bg-white rounded-lg p-6 shadow-sm border border-gray-200">
-                      <div className="flex items-start justify-between">
-                        <div className="flex items-start space-x-4">
-                          <img
-                            src={session.tutor.avatar || '/api/placeholder/64/64'}
-                            alt={`${session.tutor.first_name} ${session.tutor.last_name}`}
-                            className="w-16 h-16 rounded-full object-cover"
-                          />
-                          <div>
-                            <h3 className="text-lg font-semibold text-gray-800">
-                              {session.title}
-                            </h3>
-                            <p className="text-gray-600 mb-1">
-                              with {session.tutor.first_name} {session.tutor.last_name}
-                            </p>
-                            <p className="text-sm text-gray-500 mb-2">
-                              {formatDateTime(session.scheduled_at)} • {session.duration_minutes} minutes
-                            </p>
-                            <div className="flex items-center space-x-4">
-                              <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(session.status)}`}>
-                                {session.status.replace('_', ' ').toUpperCase()}
-                              </span>
-                              <span className="text-sm text-gray-500">
-                                {session.session_type.replace('_', ' ').toUpperCase()}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex space-x-2">
-                          {session.status === 'confirmed' && new Date(session.scheduled_at) <= new Date(Date.now() + 30 * 60000) && (
-                            <button
-                              onClick={() => joinSession(session)}
-                              className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm"
-                            >
-                              Join Session
-                            </button>
-                          )}
-                          <button
-                            onClick={() => cancelSession(session.id)}
-                            className="border border-gray-300 text-gray-700 hover:bg-gray-50 px-4 py-2 rounded-lg text-sm"
-                          >
-                            Cancel
-                          </button>
-                        </div>
+                return (
+                  <div
+                    key={s.id}
+                    className="bg-white rounded-2xl border overflow-hidden transition-all duration-200 hover:shadow-md"
+                    style={{ borderColor: joinable ? '#7cc4cb' : '#e5e7eb', boxShadow: joinable ? '0 0 0 1px #7cc4cb' : undefined }}
+                  >
+                    {/* Glowing top bar when joinable */}
+                    {joinable && (
+                      <div className="h-1" style={{ background: 'linear-gradient(90deg,#006D77,#47aeb7,#006D77)', backgroundSize: '200%', animation: 'shimmer 2s linear infinite' }} />
+                    )}
+
+                    <div className="p-5 flex items-center gap-4">
+                      {/* Icon */}
+                      <div
+                        className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 shadow-sm"
+                        style={{ background: s.session_type === 'video' ? 'linear-gradient(135deg,#006D77,#004e57)' : 'linear-gradient(135deg,#004e57,#006D77)' }}
+                      >
+                        {s.session_type === 'video'
+                          ? <VideoCameraIcon className="w-6 h-6 text-white" />
+                          : <MicrophoneIcon className="w-6 h-6 text-white" />
+                        }
                       </div>
-                    </div>
-                  ))
-                )}
-              </>
-            )}
 
-            {/* Past Sessions */}
-            {activeTab === 'past' && (
-              <>
-                {pastSessions.length === 0 ? (
-                  <div className="bg-white rounded-lg p-12 text-center">
-                    <div className="text-6xl mb-4">📚</div>
-                    <h3 className="text-xl font-semibold text-gray-800 mb-2">No Past Sessions</h3>
-                    <p className="text-gray-600">Your completed sessions will appear here.</p>
-                  </div>
-                ) : (
-                  pastSessions.map((session) => (
-                    <div key={session.id} className="bg-white rounded-lg p-6 shadow-sm border border-gray-200">
-                      <div className="flex items-start justify-between">
-                        <div className="flex items-start space-x-4">
-                          <img
-                            src={session.tutor.avatar || '/api/placeholder/64/64'}
-                            alt={`${session.tutor.first_name} ${session.tutor.last_name}`}
-                            className="w-16 h-16 rounded-full object-cover"
-                          />
-                          <div>
-                            <h3 className="text-lg font-semibold text-gray-800">
-                              {session.title}
-                            </h3>
-                            <p className="text-gray-600 mb-1">
-                              with {session.tutor.first_name} {session.tutor.last_name}
-                            </p>
-                            <p className="text-sm text-gray-500 mb-2">
-                              {formatDateTime(session.scheduled_at)} • {session.duration_minutes} minutes
-                            </p>
-                            <div className="flex items-center space-x-4">
-                              <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(session.status)}`}>
-                                {session.status.replace('_', ' ').toUpperCase()}
-                              </span>
-                              <span className="text-sm text-gray-500">
-                                ${session.price} {session.currency}
-                              </span>
-                            </div>
-                          </div>
+                      {/* Info */}
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap mb-1">
+                          <p className="font-black text-[#0F1923] text-sm capitalize">{s.session_type} AI Interview</p>
+                          <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${getStatusBadge(s.status)}`}>
+                            {isActive ? 'Live Now' : s.status}
+                          </span>
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#e6f4f5] text-[#006D77]">
+                            {s.credit_charge ?? '0.5'} credits
+                          </span>
                         </div>
-                        {session.status === 'completed' && (
-                          <button className="border border-gray-300 text-gray-700 hover:bg-gray-50 px-4 py-2 rounded-lg text-sm">
-                            Leave Review
-                          </button>
+
+                        {scheduled ? (
+                          <div className="flex items-center gap-3 text-xs text-gray-500">
+                            <span className="flex items-center gap-1"><CalendarIcon className="w-3.5 h-3.5" /> {formatDate(s.scheduled_for!)}</span>
+                            <span className="flex items-center gap-1"><ClockIcon className="w-3.5 h-3.5" /> {formatTime(s.scheduled_for!)}</span>
+                            {minsUntil !== null && minsUntil > 0 && minsUntil <= 60 && (
+                              <span className="font-bold text-[#006D77]">Starts in {minsUntil}m</span>
+                            )}
+                          </div>
+                        ) : (
+                          <p className="text-xs text-gray-400">No scheduled time</p>
                         )}
                       </div>
+
+                      {/* Action */}
+                      {joinable ? (
+                        <button
+                          onClick={() => navigate('/ai-sessions')}
+                          className="flex-shrink-0 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-black text-white transition-all hover:scale-105 hover:shadow-lg"
+                          style={{ background: 'linear-gradient(135deg,#006D77,#004e57)' }}
+                        >
+                          {isActive ? (
+                            <><span className="w-2 h-2 rounded-full bg-white animate-pulse" /> Rejoin</>
+                          ) : (
+                            <><CpuChipIcon className="w-4 h-4" /> Join Now</>
+                          )}
+                        </button>
+                      ) : (s.status !== 'completed' && s.status !== 'failed') ? (
+                        <span className="flex-shrink-0 text-xs text-gray-400 font-medium">
+                          {minsUntil !== null && minsUntil > 0
+                            ? `In ${minsUntil > 60 ? `${Math.round(minsUntil / 60)}h` : `${minsUntil}m`}`
+                            : 'Scheduled'}
+                        </span>
+                      ) : null}
                     </div>
-                  ))
-                )}
-              </>
+                  </div>
+                );
+              })
             )}
 
-            {/* Booking Requests */}
-            {activeTab === 'bookings' && (
-              <>
-                {bookings.length === 0 ? (
-                  <div className="bg-white rounded-lg p-12 text-center">
-                    <div className="text-6xl mb-4">⏳</div>
-                    <h3 className="text-xl font-semibold text-gray-800 mb-2">No Booking Requests</h3>
-                    <p className="text-gray-600">Your pending booking requests will appear here.</p>
-                  </div>
-                ) : (
-                  bookings.map((booking) => (
-                    <div key={booking.id} className="bg-white rounded-lg p-6 shadow-sm border border-gray-200">
-                      <div className="flex items-start justify-between">
-                        <div className="flex items-start space-x-4">
-                          <img
-                            src={booking.tutor.avatar || '/api/placeholder/64/64'}
-                            alt={`${booking.tutor.first_name} ${booking.tutor.last_name}`}
-                            className="w-16 h-16 rounded-full object-cover"
-                          />
-                          <div>
-                            <h3 className="text-lg font-semibold text-gray-800">
-                              Booking Request to {booking.tutor.first_name} {booking.tutor.last_name}
-                            </h3>
-                            <p className="text-sm text-gray-500 mb-2">
-                              Requested on {new Date(booking.created_at).toLocaleDateString()}
-                            </p>
-                            <div className="flex items-center space-x-4">
-                              <span className={`px-2 py-1 rounded-full text-xs font-medium ${getStatusColor(booking.status)}`}>
-                                {booking.status.replace('_', ' ').toUpperCase()}
-                              </span>
-                              <span className="text-sm text-gray-500">
-                                {booking.session_type.replace('_', ' ').toUpperCase()}
-                              </span>
-                            </div>
+            {/* Book more */}
+            <div className="text-center pt-2">
+              <button
+                onClick={() => navigate('/ai-sessions')}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-[#006D77] border border-[#b8dde1] bg-[#e6f4f5] hover:bg-[#c2e4e8] transition-colors"
+              >
+                <CpuChipIcon className="w-4 h-4" /> Schedule Another AI Session
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* â”€â”€ Tutor Sessions (Upcoming / Past) â”€â”€ */}
+        {activeTab !== 'ai' && (
+          displaySessions.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-gray-200 p-12 text-center">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl flex items-center justify-center" style={{ background: 'linear-gradient(135deg,#e6f4f5,#c7eaec)' }}>
+                <CalendarIcon className="w-8 h-8 text-[#006D77]" />
+              </div>
+              <h3 className="text-base font-bold text-[#0F1923] mb-1">No {activeTab} sessions</h3>
+              <p className="text-gray-400 text-sm mb-5">
+                {activeTab === 'upcoming'
+                  ? 'Book your first tutor session to start your Arabic learning journey!'
+                  : 'Your completed sessions will appear here.'}
+              </p>
+              {activeTab === 'upcoming' && (
+                <button
+                  onClick={() => navigate('/session-credits')}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-bold text-white"
+                  style={{ background: 'linear-gradient(135deg,#006D77,#004e57)' }}
+                >
+                  Book a Session
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {displaySessions.map(session => {
+                const mins = getDurationMinutes(session.start_time, session.end_time);
+                const canJoin = !!session.meeting_link && new Date(session.end_time) > now && (session.status === 'pending' || session.status === 'confirmed');
+                const msUntil = new Date(session.start_time).getTime() - now.getTime();
+                const canCancel = isUpcoming(session.start_time) && !isCancelledStatus(session.status) && msUntil > 24 * 60 * 60 * 1000;
+                const tooLateCancel = isUpcoming(session.start_time) && !isCancelledStatus(session.status) && msUntil <= 24 * 60 * 60 * 1000;
+
+                return (
+                  <div
+                    key={session.id}
+                    className="bg-white rounded-2xl border overflow-hidden transition-all duration-200 hover:shadow-md"
+                    style={{ borderColor: canJoin ? '#93c5fd' : '#e5e7eb', boxShadow: canJoin ? '0 0 0 1px #93c5fd' : undefined }}
+                  >
+                    {canJoin && <div className="h-1 bg-gradient-to-r from-blue-400 via-blue-600 to-blue-400" />}
+                    <div className="p-5">
+                      <div className="flex items-start gap-4">
+                        {/* Date block */}
+                        <div
+                          className="flex-shrink-0 w-14 h-14 rounded-xl flex flex-col items-center justify-center text-white shadow-sm"
+                          style={{ background: canJoin ? 'linear-gradient(135deg,#E29578,#c4714e)' : 'linear-gradient(135deg,#006D77,#004e57)' }}
+                        >
+                          <span className="text-xl font-black leading-none">{new Date(session.start_time).getDate()}</span>
+                          <span className="text-[10px] font-bold opacity-80 uppercase">{new Date(session.start_time).toLocaleString('default', { month: 'short' })}</span>
+                        </div>
+
+                        {/* Details */}
+                        <div className="flex-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap mb-1">
+                            <h3 className="font-black text-[#0F1923] text-sm">{session.dialect_name || 'Arabic'} with {session.lp_name}</h3>
+                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${getStatusBadge(session.status)}`}>
+                              {session.status.replace(/_/g, ' ')}
+                            </span>
+                            {session.dialect_name && (
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#e6f4f5] text-[#006D77]">{session.dialect_name}</span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-3 text-xs text-gray-500 flex-wrap">
+                            <span className="flex items-center gap-1"><CalendarIcon className="w-3.5 h-3.5" /> {formatDate(session.start_time)}</span>
+                            <span className="flex items-center gap-1"><ClockIcon className="w-3.5 h-3.5" /> {formatTime(session.start_time)} â€“ {formatTime(session.end_time)}</span>
+                            {mins && <span>{mins} min</span>}
+                            <span className="text-gray-400">{userTimezone}</span>
                           </div>
                         </div>
-                        <div className="text-sm text-gray-500">
-                          {booking.requested_times?.length || 0} time slots requested
+
+                        {/* Actions */}
+                        <div className="flex-shrink-0 flex flex-col gap-2 items-end">
+                          {canJoin && (
+                            <a
+                              href={session.meeting_link!}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-black text-white transition-all hover:scale-105 hover:shadow-md"
+                              style={{ background: 'linear-gradient(135deg,#2563eb,#1d4ed8)' }}
+                            >
+                              <VideoCameraIcon className="w-4 h-4" /> Join Session
+                            </a>
+                          )}
+                          {canCancel && (
+                            confirmCancelId === session.id ? (
+                              <div className="flex flex-col gap-1.5 items-end">
+                                <p className="text-[11px] text-gray-500">Cancel this session?</p>
+                                <div className="flex gap-1.5">
+                                  <button onClick={() => setConfirmCancelId(null)} className="text-xs px-2.5 py-1.5 rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-50">No</button>
+                                  <button
+                                    onClick={() => cancelSession(session.id)}
+                                    disabled={cancellingId === session.id}
+                                    className="text-xs px-2.5 py-1.5 rounded-lg text-white font-semibold disabled:opacity-60"
+                                    style={{ backgroundColor: '#C96E6E' }}
+                                  >
+                                    {cancellingId === session.id ? 'Cancelling…' : 'Yes, cancel'}
+                                  </button>
+                                </div>
+                              </div>
+                            ) : (
+                              <button onClick={() => setConfirmCancelId(session.id)} className="text-xs px-3 py-1.5 rounded-lg border border-red-200 text-red-500 hover:bg-red-50 transition-colors">
+                                Cancel
+                              </button>
+                            )
+                          )}
+                          {tooLateCancel && (
+                            <span className="text-[11px] text-gray-400 border border-gray-200 px-2.5 py-1.5 rounded-lg">&lt;24h — no cancel</span>
+                          )}
                         </div>
                       </div>
                     </div>
-                  ))
-                )}
-              </>
-            )}
-          </div>
-        </div>
+                  </div>
+                );
+              })}
+            </div>
+          )
+        )}
       </div>
     </div>
   );
 };
 
 export default MySessionsPage;
-

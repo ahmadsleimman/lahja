@@ -1,4 +1,4 @@
-﻿import { AcademicCapIcon, ClockIcon, GlobeAltIcon, StarIcon } from '@heroicons/react/24/solid';
+import { AcademicCapIcon, ClockIcon, GlobeAltIcon, StarIcon } from '@heroicons/react/24/solid';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import Avatar from '../../components/Avatar';
@@ -35,47 +35,47 @@ const LahjaTeachersPage: React.FC = () => {
   const [sortBy, setSortBy] = useState<'rating' | 'price' | 'experience'>('rating');
 
   useEffect(() => {
+    const fetchTeachers = async () => {
+      try {
+        setLoading(true);
+        let url = apiEndpoints.lahja.teachers.list;
+
+        // Add dialect filter if provided
+        if (dialectId) {
+          url += `?dialect=${dialectId}`;
+        }
+
+        const token = localStorage.getItem('access_token');
+        const headers: HeadersInit = {};
+        if (token) {
+          headers['Authorization'] = `Bearer ${token}`;
+        }
+
+        const response = await fetch(url, { headers });
+        if (response.ok) {
+          const data = await response.json();
+          // Handle both paginated and non-paginated responses
+          if (Array.isArray(data)) {
+            setTeachers(data);
+          } else if (data.results && Array.isArray(data.results)) {
+            setTeachers(data.results);
+          } else {
+            console.error('Unexpected data format:', data);
+            setError('Invalid data format received');
+          }
+        } else {
+          setError('Failed to load teachers');
+        }
+      } catch (err) {
+        console.error('Error fetching teachers:', err);
+        setError('Network error');
+      } finally {
+        setLoading(false);
+      }
+    };
+
     fetchTeachers();
   }, [dialectId]);
-
-  const fetchTeachers = async () => {
-    try {
-      setLoading(true);
-      let url = apiEndpoints.lahja.teachers.list;
-
-      // Add dialect filter if provided
-      if (dialectId) {
-        url += `?dialect=${dialectId}`;
-      }
-
-      const token = localStorage.getItem('access_token');
-      const headers: HeadersInit = {};
-      if (token) {
-        headers['Authorization'] = `Bearer ${token}`;
-      }
-
-      const response = await fetch(url, { headers });
-      if (response.ok) {
-        const data = await response.json();
-        // Handle both paginated and non-paginated responses
-        if (Array.isArray(data)) {
-          setTeachers(data);
-        } else if (data.results && Array.isArray(data.results)) {
-          setTeachers(data.results);
-        } else {
-          console.error('Unexpected data format:', data);
-          setError('Invalid data format received');
-        }
-      } else {
-        setError('Failed to load teachers');
-      }
-    } catch (err) {
-      console.error('Error fetching teachers:', err);
-      setError('Network error');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleBookTeacher = (teacherId: number) => {
     navigate(`/lahja/book/${teacherId}`);

@@ -1,4 +1,4 @@
-﻿import { AcademicCapIcon, CalendarIcon, ClockIcon, ShoppingBagIcon } from '@heroicons/react/24/solid';
+import { AcademicCapIcon, CalendarIcon, ClockIcon, ShoppingBagIcon } from '@heroicons/react/24/solid';
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import CreditBalanceWidget from '../../components/widgets/CreditBalanceWidget';

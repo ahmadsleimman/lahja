@@ -87,12 +87,32 @@ npm install
 
 # Create environment file
 cp ../.env.example .env.local
-
-# Add your environment variables:
-# - React app API URL
-# - Stripe publishable key
-# - OAuth client IDs
 ```
+
+#### Frontend Environment Variables
+
+Create `frontend/.env` with the following variables:
+
+```env
+# Backend API URL — set this to the URL of your Django backend
+REACT_APP_API_URL=http://localhost:8000
+
+# Note: If you migrate this project to Vite, use:
+# VITE_API_URL=http://localhost:8000
+
+PORT=3000
+
+# Stripe (test mode key)
+REACT_APP_STRIPE_PUBLISHABLE_KEY=pk_test_...
+
+# Google OAuth Client ID
+REACT_APP_GOOGLE_CLIENT_ID=your_google_client_id
+
+# Facebook OAuth App ID
+REACT_APP_FACEBOOK_APP_ID=your_facebook_app_id
+```
+
+> **`REACT_APP_API_URL`** (or **`VITE_API_URL`** for Vite projects): Set this to the base URL of your Django backend — e.g. `http://localhost:8000` for local development or your deployed API URL for production.
 
 ### 4. Redis Setup
 

@@ -1,4 +1,4 @@
-﻿import { BookOpenIcon, MusicalNoteIcon, ShoppingCartIcon, VideoCameraIcon } from '@heroicons/react/24/solid';
+import { BookOpenIcon, MusicalNoteIcon, ShoppingCartIcon, VideoCameraIcon } from '@heroicons/react/24/solid';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiEndpoints } from '../../config/apiEndpoints';
